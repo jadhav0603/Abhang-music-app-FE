@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "214501181683",
+    "project_id": "abhang-music-app",
+    "storage_bucket": "abhang-music-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:214501181683:android:fd4088a13e331efcc18f86",
+        "android_client_info": {
+          "package_name": "com.rn_vijay_jadhav"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "214501181683-h4139qa7s8nj5rl107l14f2pa1co60m7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rn_vijay_jadhav",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "214501181683-7cubl8gopouhkjk3csihh5hnktv24va6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9atn64PQWNNKDs9sV6hKleRrRL2gWaF4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "214501181683-7cubl8gopouhkjk3csihh5hnktv24va6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

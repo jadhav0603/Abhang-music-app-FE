@@ -1,0 +1,212 @@
+import React, { useCallback, useMemo } from 'react';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { useNavigation } from '@react-navigation/native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Keyboard,
+  ListRenderItemInfo,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import SearchBar from '../../components/common/SearchBar';
+import BannerCarousel from '../../components/home/BannerCarousel';
+import HomeHeader from '../../components/home/HomeHeader';
+import RatingModal from '../../components/home/RatingModal';
+import SectionHeader from '../../components/home/SectionHeader';
+import SkeletonLoader from '../../components/home/SkeletonLoader';
+import SongCard from '../../components/home/SongCard';
+import { useAppTheme } from '../../hooks/useAppTheme';
+import { useAuth } from '../../hooks/useAuth';
+import { useHome } from '../../hooks/useHome';
+import { showToast } from '../../hooks/useToast';
+import { RootTabParamList } from '../../navigation/BottomTabs';
+import { logout } from '../../services/auth';
+import { SongItem } from '../../services/songTypes';
+import { createStyles } from './styles';
+
+type HomeNavigationProp = BottomTabNavigationProp<RootTabParamList, 'Home'>;
+
+const toDisplayName = (displayName?: string | null, email?: string | null) => {
+  const trimmedDisplayName = displayName?.trim();
+
+  if (trimmedDisplayName) {
+    return trimmedDisplayName;
+  }
+
+  const emailPrefix = email?.split('@')[0]?.trim();
+
+  if (!emailPrefix) {
+    return 'Devotional Listener';
+  }
+
+  return emailPrefix
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map(part => part[0]?.toUpperCase() + part.slice(1))
+    .join(' ');
+};
+
+const HomeScreen = () => {
+  const navigation = useNavigation<HomeNavigationProp>();
+  const { colors } = useAppTheme();
+  const { user } = useAuth();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const {
+    activeSearchTerm,
+    clearSearch,
+    collections,
+    error,
+    filteredSongs,
+    hasSearchQuery,
+    isSearchPending,
+    loading,
+    newSongs,
+    recentlyPlayed,
+    search,
+    setSearch,
+    showRating,
+    setShowRating,
+  } = useHome();
+
+  const userName = useMemo(
+    () => toDisplayName(user?.displayName, user?.email),
+    [user?.displayName, user?.email],
+  );
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await logout();
+    } catch {
+      showToast('Logout Failed', 'error');
+    }
+  }, []);
+
+  const handleProfilePress = useCallback(() => {
+    navigation.navigate('Profile');
+  }, [navigation]);
+
+  const closeRatingModal = useCallback(() => {
+    setShowRating(false);
+  }, [setShowRating]);
+
+  const renderSongCard = useCallback(
+    ({ item }: ListRenderItemInfo<SongItem>) => <SongCard song={item} />,
+    [],
+  );
+
+  const keyExtractor = useCallback((item: SongItem) => item.id, []);
+
+  const renderHorizontalSection = useCallback(
+    (title: string, data: SongItem[]) => {
+      if (!data.length) {
+        return null;
+      }
+
+      return (
+        <View>
+          <SectionHeader title={title} />
+          <FlatList
+            contentContainerStyle={styles.horizontalListContent}
+            data={data}
+            horizontal
+            keyExtractor={keyExtractor}
+            renderItem={renderSongCard}
+            showsHorizontalScrollIndicator={false}
+          />
+        </View>
+      );
+    },
+    [keyExtractor, renderSongCard, styles.horizontalListContent],
+  );
+
+  if (loading) {
+    return <SkeletonLoader />;
+  }
+
+  if (error) {
+    return (
+      <View style={styles.stateContainer}>
+        <Text style={styles.stateTitle}>Unable to load songs</Text>
+        <Text style={styles.stateCopy}>{error}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.orbTop} />
+      <View style={styles.orbBottom} />
+
+      <RatingModal onClose={closeRatingModal} visible={showRating} />
+
+      <ScrollView
+        contentContainerStyle={styles.contentContainer}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.heroSection}>
+          <HomeHeader
+            avatarUrl={user?.photoURL}
+            onAvatarPress={handleProfilePress}
+            onLogoutPress={handleLogout}
+            userName={userName}
+          />
+          
+          <BannerCarousel />
+
+          <SearchBar
+            onChangeText={setSearch}
+            onClear={clearSearch}
+            onSearchPress={Keyboard.dismiss}
+            placeholder="Search by song, artist, or category"
+            value={search}
+          />
+
+        </View>
+
+        {hasSearchQuery ? (
+          <View style={styles.sectionsWrapper}>
+            <SectionHeader title="Search Results" />
+
+            {isSearchPending ? (
+              <View style={styles.searchStatusCard}>
+                <ActivityIndicator
+                  color={colors.brand.primary}
+                  size="small"
+                  style={styles.searchLoader}
+                />
+                <Text style={styles.searchStatusCopy}>
+                  Finding songs for "{search.trim()}"...
+                </Text>
+              </View>
+            ) : filteredSongs.length ? (
+              <View style={styles.searchGrid}>
+                {filteredSongs.map(song => (
+                  <SongCard key={song.id} song={song} />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.searchStatusCard}>
+                <Text style={styles.searchStatusTitle}>No songs found</Text>
+                <Text style={styles.searchStatusCopy}>
+                  We could not find results for "{activeSearchTerm}". Try a song
+                  title, artist name, or category.
+                </Text>
+              </View>
+            )}
+          </View>
+        ) : (
+          <View style={styles.sectionsWrapper}>
+            {renderHorizontalSection('Recently Played', recentlyPlayed)}
+            {renderHorizontalSection('Newly Added', newSongs)}
+            {renderHorizontalSection('Collections', collections)}
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
+
+export default HomeScreen;

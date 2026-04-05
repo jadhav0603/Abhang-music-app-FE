@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Image, Text, View } from 'react-native';
+import { Animated, Image, Text, TouchableOpacity, View } from 'react-native';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { AbhangSong } from '../../services/abhangService';
 import { createCardStyles } from './styles';
@@ -7,9 +7,13 @@ import { createCardStyles } from './styles';
 interface AbhangCardProps {
   song: AbhangSong;
   isGrid: boolean;
+  onPress?: (song: AbhangSong) => void;
 }
 
-const AbhangCard = ({ song, isGrid }: AbhangCardProps) => {
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
+
+const AbhangCard = ({ song, isGrid, onPress }: AbhangCardProps) => {
   const { colors } = useAppTheme();
   const cardStyles = useMemo(() => createCardStyles(colors), [colors]);
   const animation = useRef(new Animated.Value(0)).current;
@@ -27,7 +31,10 @@ const AbhangCard = ({ song, isGrid }: AbhangCardProps) => {
     : undefined;
 
   return (
-    <Animated.View
+    <AnimatedTouchableOpacity
+      activeOpacity={0.88}
+      disabled={!onPress}
+      onPress={() => onPress?.(song)}
       style={[
         cardStyles.card,
         isGrid ? cardStyles.gridCard : cardStyles.listCard,
@@ -51,7 +58,7 @@ const AbhangCard = ({ song, isGrid }: AbhangCardProps) => {
           {song.album}
         </Text>
       </View>
-    </Animated.View>
+    </AnimatedTouchableOpacity>
   );
 };
 

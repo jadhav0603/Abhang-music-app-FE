@@ -17,6 +17,7 @@ import RatingModal from '../../components/home/RatingModal';
 import SectionHeader from '../../components/home/SectionHeader';
 import SkeletonLoader from '../../components/home/SkeletonLoader';
 import SongCard from '../../components/home/SongCard';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHome } from '../../hooks/useHome';
@@ -52,6 +53,7 @@ const HomeScreen = () => {
   const navigation = useNavigation<HomeNavigationProp>();
   const { colors } = useAppTheme();
   const { user } = useAuth();
+  const { play } = useAudioPlayer();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     activeSearchTerm,
@@ -91,9 +93,11 @@ const HomeScreen = () => {
     setShowRating(false);
   }, [setShowRating]);
 
-  const renderSongCard = useCallback(
-    ({ item }: ListRenderItemInfo<SongItem>) => <SongCard song={item} />,
-    [],
+  const handleSongPress = useCallback(
+    (song: SongItem) => {
+      play(song).catch(() => undefined);
+    },
+    [play],
   );
 
   const keyExtractor = useCallback((item: SongItem) => item.id, []);
@@ -112,13 +116,15 @@ const HomeScreen = () => {
             data={data}
             horizontal
             keyExtractor={keyExtractor}
-            renderItem={renderSongCard}
+            renderItem={({ item }: ListRenderItemInfo<SongItem>) => (
+              <SongCard onPress={handleSongPress} song={item} />
+            )}
             showsHorizontalScrollIndicator={false}
           />
         </View>
       );
     },
-    [keyExtractor, renderSongCard, styles.horizontalListContent],
+    [handleSongPress, keyExtractor, styles.horizontalListContent],
   );
 
   if (loading) {
@@ -153,7 +159,7 @@ const HomeScreen = () => {
             onLogoutPress={handleLogout}
             userName={userName}
           />
-          
+
           <BannerCarousel />
 
           <SearchBar
@@ -163,7 +169,6 @@ const HomeScreen = () => {
             placeholder="Search by song, artist, or category"
             value={search}
           />
-
         </View>
 
         {hasSearchQuery ? (
@@ -184,7 +189,11 @@ const HomeScreen = () => {
             ) : filteredSongs.length ? (
               <View style={styles.searchGrid}>
                 {filteredSongs.map(song => (
-                  <SongCard key={song.id} song={song} />
+                  <SongCard
+                    key={song.id}
+                    onPress={handleSongPress}
+                    song={song}
+                  />
                 ))}
               </View>
             ) : (

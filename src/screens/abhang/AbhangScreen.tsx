@@ -9,8 +9,11 @@ import {
 } from 'react-native';
 import AbhangCard from '../../components/abhang/AbhangCard';
 import CategoryTabs from '../../components/abhang/CategoryTabs';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAbhang } from '../../hooks/useAbhang';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import type { AbhangSong } from '../../services/abhangService';
+import { normalizeSong } from '../../services/songTypes';
 import { createStyles } from './styles';
 
 const GRID_ICON = '▦';
@@ -18,6 +21,7 @@ const LIST_ICON = '▭';
 
 const AbhangScreen = () => {
   const { colors } = useAppTheme();
+  const { play } = useAudioPlayer();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     loading,
@@ -39,6 +43,13 @@ const AbhangScreen = () => {
       useNativeDriver: true,
     }).start();
   }, [fadeAnim]);
+
+  const handleSongPress = React.useCallback(
+    (song: AbhangSong) => {
+      play(normalizeSong(song)).catch(() => undefined);
+    },
+    [play],
+  );
 
   if (loading) {
     return (
@@ -102,7 +113,9 @@ const AbhangScreen = () => {
         }
         ListHeaderComponentStyle={styles.listHeader}
         numColumns={isGrid ? 2 : 1}
-        renderItem={({ item }) => <AbhangCard isGrid={isGrid} song={item} />}
+        renderItem={({ item }) => (
+          <AbhangCard isGrid={isGrid} onPress={handleSongPress} song={item} />
+        )}
         showsVerticalScrollIndicator={false}
       />
     </Animated.View>

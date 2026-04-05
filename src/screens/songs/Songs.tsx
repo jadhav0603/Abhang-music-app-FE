@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import CategorySwitcher from '../../components/song/CategorySwitcher';
 import SongGridCard from '../../components/song/SongGridCard';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useSongs } from '../../hooks/useSongs';
 import { DEFAULT_SONG_CATEGORY } from '../../services/SongCategory';
@@ -22,6 +23,7 @@ const LIST_ICON = '\u25AD';
 
 const SongsScreen = () => {
   const { colors } = useAppTheme();
+  const { play } = useAudioPlayer();
   const songScreenStyles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useI18n();
   const {
@@ -44,11 +46,18 @@ const SongsScreen = () => {
     setIsGrid(previousState => !previousState);
   }, []);
 
+  const handleSongPress = useCallback(
+    (song: SongItem) => {
+      play(song).catch(() => undefined);
+    },
+    [play],
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: SongItem }) => (
-      <SongGridCard isGrid={isGrid} song={item} />
+      <SongGridCard isGrid={isGrid} onPress={handleSongPress} song={item} />
     ),
-    [isGrid],
+    [handleSongPress, isGrid],
   );
 
   const keyExtractor = useCallback(

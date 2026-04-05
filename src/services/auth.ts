@@ -1,4 +1,15 @@
-import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { getApp } from '@react-native-firebase/app';
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithCredential,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  FirebaseAuthTypes,
+} from '@react-native-firebase/auth';
 import {
   GoogleSignin,
   isSuccessResponse,
@@ -6,6 +17,7 @@ import {
 import { googleSignInConfig } from '../utils/firebase';
 
 let isGoogleSigninConfigured = false;
+const authInstance = getAuth(getApp());
 
 type ErrorWithMessage = {
   code?: string;
@@ -38,7 +50,11 @@ export const configureGoogleSignin = () => {
 
 export const signUp = async (email: string, password: string) => {
   try {
-    const user = await auth().createUserWithEmailAndPassword(email, password);
+    const user = await createUserWithEmailAndPassword(
+      authInstance,
+      email,
+      password,
+    );
     return user;
   } catch (error: unknown) {
     throw getErrorMessage(error, 'Unable to create account.');
@@ -47,7 +63,7 @@ export const signUp = async (email: string, password: string) => {
 
 export const login = async (email: string, password: string) => {
   try {
-    const user = await auth().signInWithEmailAndPassword(email, password);
+    const user = await signInWithEmailAndPassword(authInstance, email, password);
     return user;
   } catch (error: unknown) {
     throw getErrorMessage(error, 'Unable to sign in.');
@@ -60,13 +76,13 @@ export const logout = async () => {
   } catch {
     // Ignore Google session cleanup errors and always sign out Firebase.
   }
-  await auth().signOut();
+  await signOut(authInstance);
 };
 
 export const subscribeAuth = (
   callback: (user: FirebaseAuthTypes.User | null) => void,
 ) => {
-  return auth().onAuthStateChanged(callback);
+  return onAuthStateChanged(authInstance, callback);
 };
 
 export const registerUser = async (
@@ -77,12 +93,12 @@ export const registerUser = async (
   const userCredential = await signUp(email, password);
 
   if (username.trim()) {
-    await userCredential.user.updateProfile({
+    await updateProfile(userCredential.user, {
       displayName: username.trim(),
     });
   }
 
-  return auth().currentUser ?? userCredential.user;
+  return authInstance.currentUser ?? userCredential.user;
 };
 
 export const loginUser = async (email: string, password: string) => {
@@ -111,8 +127,11 @@ export const googleLogin = async () => {
       );
     }
 
-    const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-    const userCredential = await auth().signInWithCredential(googleCredential);
+    const googleCredential = GoogleAuthProvider.credential(idToken);
+    const userCredential = await signInWithCredential(
+      authInstance,
+      googleCredential,
+    );
     return userCredential.user;
   } catch (error: unknown) {
     if (

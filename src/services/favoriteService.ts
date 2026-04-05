@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import auth from '@react-native-firebase/auth';
+import { getApp } from '@react-native-firebase/app';
+import { getAuth } from '@react-native-firebase/auth';
 
 const FAVORITES_STORAGE_PREFIX = 'user_favorites';
+const authInstance = getAuth(getApp());
 
 export interface FavoriteResponse {
   favorites: string[];
@@ -13,7 +15,7 @@ export interface FavoritesListResponse {
   userId: string | null;
 }
 
-const getCurrentUserId = () => auth().currentUser?.uid ?? null;
+const getCurrentUserId = () => authInstance.currentUser?.uid ?? null;
 
 const getFavoritesStorageKey = (userId: string | null = getCurrentUserId()) =>
   `${FAVORITES_STORAGE_PREFIX}:${userId ?? 'guest'}`;

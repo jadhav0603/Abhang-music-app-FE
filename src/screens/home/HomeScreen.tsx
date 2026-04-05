@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from 'react';
-import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -22,12 +21,12 @@ import { useAppTheme } from '../../hooks/useAppTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHome } from '../../hooks/useHome';
 import { showToast } from '../../hooks/useToast';
-import { RootTabParamList } from '../../navigation/BottomTabs';
+import { RootTabScreenNavigationProp } from '../../navigation/types';
 import { logout } from '../../services/auth';
 import { SongItem } from '../../services/songTypes';
 import { createStyles } from './styles';
 
-type HomeNavigationProp = BottomTabNavigationProp<RootTabParamList, 'Home'>;
+type HomeNavigationProp = RootTabScreenNavigationProp<'Home'>;
 
 const toDisplayName = (displayName?: string | null, email?: string | null) => {
   const trimmedDisplayName = displayName?.trim();
@@ -94,10 +93,11 @@ const HomeScreen = () => {
   }, [setShowRating]);
 
   const handleSongPress = useCallback(
-    (song: SongItem) => {
-      play(song).catch(() => undefined);
+    (song: SongItem, queue: SongItem[]) => {
+      play(song, queue).catch(() => undefined);
+      navigation.navigate('PlayerScreen', { song });
     },
-    [play],
+    [navigation, play],
   );
 
   const keyExtractor = useCallback((item: SongItem) => item.id, []);
@@ -117,7 +117,10 @@ const HomeScreen = () => {
             horizontal
             keyExtractor={keyExtractor}
             renderItem={({ item }: ListRenderItemInfo<SongItem>) => (
-              <SongCard onPress={handleSongPress} song={item} />
+              <SongCard
+                onPress={selectedSong => handleSongPress(selectedSong, data)}
+                song={item}
+              />
             )}
             showsHorizontalScrollIndicator={false}
           />
@@ -191,7 +194,9 @@ const HomeScreen = () => {
                 {filteredSongs.map(song => (
                   <SongCard
                     key={song.id}
-                    onPress={handleSongPress}
+                    onPress={selectedSong =>
+                      handleSongPress(selectedSong, filteredSongs)
+                    }
                     song={song}
                   />
                 ))}

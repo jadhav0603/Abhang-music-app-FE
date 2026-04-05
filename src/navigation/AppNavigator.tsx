@@ -8,14 +8,15 @@ import Login from '../screens/auth/Login';
 import Register from '../screens/auth/Register';
 import GetStarted from '../screens/getStarted/GetStarted';
 import Splash from '../screens/splash/Splash';
+import PlayerScreen from '../screens/Player/PlayerScreen';
 
 import { useAuth } from '../hooks/useAuth';
 import { useAppTheme } from '../hooks/useAppTheme';
-import { isFirstLaunch } from '../utils/storage';
 
 import BottomTabs from './BottomTabs';
+import type { RootStackParamList } from './types';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const createStyles = (colors: AppColors) =>
   StyleSheet.create({
@@ -29,38 +30,20 @@ const AppNavigator = () => {
   const { user, loading } = useAuth();
   const { colors, navigationTheme } = useAppTheme();
 
-  const [firstLaunch, setFirstLaunch] = useState(false);
-  const [checkingFirstLaunch, setCheckingFirstLaunch] = useState(true);
   const [splashDone, setSplashDone] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {
-    let isMounted = true;
-
-    const checkFirstLaunch = async () => {
-      const firstLaunchValue = await isFirstLaunch();
-
-      if (isMounted) {
-        setFirstLaunch(firstLaunchValue);
-        setCheckingFirstLaunch(false);
-      }
-    };
-
-    checkFirstLaunch();
-
     const timer = setTimeout(() => {
-      if (isMounted) {
-        setSplashDone(true);
-      }
+      setSplashDone(true);
     }, 2000);
 
     return () => {
-      isMounted = false;
       clearTimeout(timer);
     };
   }, []);
 
-  const showSplash = loading || checkingFirstLaunch || !splashDone;
+  const showSplash = loading || !splashDone;
 
   return (
     <NavigationContainer theme={navigationTheme}>
@@ -68,23 +51,14 @@ const AppNavigator = () => {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {showSplash ? (
             <Stack.Screen name="Splash" component={Splash} />
-          ) : firstLaunch ? (
-            <>
-              <Stack.Screen name="GetStarted">
-                {props => (
-                  <GetStarted
-                    {...props}
-                    onFinished={() => setFirstLaunch(false)}
-                  />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="Login" component={Login} />
-              <Stack.Screen name="Register" component={Register} />
-            </>
           ) : user ? (
-            <Stack.Screen name="Main" component={BottomTabs} />
+            <>
+              <Stack.Screen name="Main" component={BottomTabs} />
+              <Stack.Screen name="PlayerScreen" component={PlayerScreen} />
+            </>
           ) : (
             <>
+              <Stack.Screen name="GetStarted" component={GetStarted} />
               <Stack.Screen name="Login" component={Login} />
               <Stack.Screen name="Register" component={Register} />
             </>

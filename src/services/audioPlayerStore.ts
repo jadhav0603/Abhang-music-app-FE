@@ -2,16 +2,26 @@ import type { SongItem } from './songTypes';
 
 export type AudioPlayerStoreState = {
   currentSong: SongItem | null;
+  currentIndex: number;
+  duration: number;
   error: string | null;
   isLoading: boolean;
   isPlaying: boolean;
+  progress: number;
+  queue: SongItem[];
+  shuffleEnabled: boolean;
 };
 
 const INITIAL_STATE: AudioPlayerStoreState = {
   currentSong: null,
+  currentIndex: -1,
+  duration: 0,
   error: null,
   isLoading: false,
   isPlaying: false,
+  progress: 0,
+  queue: [],
+  shuffleEnabled: false,
 };
 
 let storeState: AudioPlayerStoreState = INITIAL_STATE;

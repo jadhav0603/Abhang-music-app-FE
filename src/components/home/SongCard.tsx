@@ -70,6 +70,10 @@ const SongCard = ({ onPress, song }: SongCardProps) => {
   const liked = isFavorite(song);
   const updating = isUpdating(song);
 
+  const handleCardPress = useCallback(() => {
+    onPress?.(song);
+  }, [onPress, song]);
+
   const handleFavoritePress = useCallback(() => {
     toggleFavorite(song).catch(() => undefined);
   }, [song, toggleFavorite]);
@@ -78,7 +82,7 @@ const SongCard = ({ onPress, song }: SongCardProps) => {
     <TouchableOpacity
       activeOpacity={0.88}
       disabled={!onPress}
-      onPress={() => onPress?.(song)}
+      onPress={handleCardPress}
       style={styles.card}
     >
       <View style={styles.imageContainer}>

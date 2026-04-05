@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
   Animated,
@@ -12,14 +13,18 @@ import CategoryTabs from '../../components/abhang/CategoryTabs';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAbhang } from '../../hooks/useAbhang';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { RootTabScreenNavigationProp } from '../../navigation/types';
 import type { AbhangSong } from '../../services/abhangService';
 import { normalizeSong } from '../../services/songTypes';
 import { createStyles } from './styles';
 
-const GRID_ICON = '▦';
-const LIST_ICON = '▭';
+const GRID_ICON = '\u25A6';
+const LIST_ICON = '\u25AD';
+
+type AbhangNavigationProp = RootTabScreenNavigationProp<'Abhang'>;
 
 const AbhangScreen = () => {
+  const navigation = useNavigation<AbhangNavigationProp>();
   const { colors } = useAppTheme();
   const { play } = useAudioPlayer();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -33,8 +38,13 @@ const AbhangScreen = () => {
     toggleLayout,
     setSelectedCategory,
   } = useAbhang();
+  const playableSongs = useMemo(
+    () => filteredSongs.map(song => normalizeSong(song)),
+    [filteredSongs],
+  );
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const animatedContainerStyle = useMemo(() => ({ opacity: fadeAnim }), [fadeAnim]);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -46,9 +56,14 @@ const AbhangScreen = () => {
 
   const handleSongPress = React.useCallback(
     (song: AbhangSong) => {
-      play(normalizeSong(song)).catch(() => undefined);
+      const normalizedSong =
+        playableSongs.find(playableSong => playableSong.song_id === song.song_id) ??
+        normalizeSong(song);
+
+      play(normalizedSong, playableSongs).catch(() => undefined);
+      navigation.navigate('PlayerScreen', { song: normalizedSong });
     },
-    [play],
+    [navigation, play, playableSongs],
   );
 
   if (loading) {
@@ -69,7 +84,7 @@ const AbhangScreen = () => {
   }
 
   return (
-    <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
+    <Animated.View style={[styles.container, animatedContainerStyle]}>
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Abhang</Text>

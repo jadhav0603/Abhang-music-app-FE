@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,16 +12,19 @@ import SongGridCard from '../../components/song/SongGridCard';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useSongs } from '../../hooks/useSongs';
+import { RootTabScreenNavigationProp } from '../../navigation/types';
 import { DEFAULT_SONG_CATEGORY } from '../../services/SongCategory';
 import { useI18n } from '../../utils/i18n';
 import { createStyles } from './styles';
 
 type SongItem = ReturnType<typeof useSongs>['filteredSongs'][number];
+type SongsNavigationProp = RootTabScreenNavigationProp<'Songs'>;
 
 const GRID_ICON = '\u25A6';
 const LIST_ICON = '\u25AD';
 
 const SongsScreen = () => {
+  const navigation = useNavigation<SongsNavigationProp>();
   const { colors } = useAppTheme();
   const { play } = useAudioPlayer();
   const songScreenStyles = useMemo(() => createStyles(colors), [colors]);
@@ -48,9 +51,10 @@ const SongsScreen = () => {
 
   const handleSongPress = useCallback(
     (song: SongItem) => {
-      play(song).catch(() => undefined);
+      play(song, filteredSongs).catch(() => undefined);
+      navigation.navigate('PlayerScreen', { song });
     },
-    [play],
+    [filteredSongs, navigation, play],
   );
 
   const renderItem = useCallback(

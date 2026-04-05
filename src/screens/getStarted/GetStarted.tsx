@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Animated,
   Dimensions,
@@ -7,19 +8,14 @@ import {
   View,
 } from 'react-native';
 import PremiumSwipeButton from '../../components/swipeButton/PremiumSwipeButton';
-import { setFirstLaunchDone } from '../../utils/storage';
+import type { RootStackParamList } from '../../navigation/types';
 import styles from './styles';
 
 const { width } = Dimensions.get('window');
 
-type GetStartedProps = {
-  navigation: {
-    replace: (screen: string) => void;
-  };
-  onFinished?: () => void;
-};
+type GetStartedProps = NativeStackScreenProps<RootStackParamList, 'GetStarted'>;
 
-const GetStarted = ({ navigation, onFinished }: GetStartedProps) => {
+const GetStarted = ({ navigation }: GetStartedProps) => {
   const slideAnim = useRef(new Animated.Value(-width)).current;
 
   React.useEffect(() => {
@@ -30,9 +26,7 @@ const GetStarted = ({ navigation, onFinished }: GetStartedProps) => {
     }).start();
   }, [slideAnim]);
 
-  const handleStart = async () => {
-    await setFirstLaunchDone();
-    onFinished?.();
+  const handleStart = () => {
     navigation.replace('Login');
   };
 

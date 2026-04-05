@@ -237,6 +237,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
+  googleIconImage: {
+    width: 20,
+    height: 20,
+    marginEnd: 10,
+  },
+
   linkButton: {
     marginTop: 26,
     alignItems: 'center',

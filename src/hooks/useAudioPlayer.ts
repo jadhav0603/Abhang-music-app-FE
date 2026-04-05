@@ -14,13 +14,23 @@ export const useAudioPlayer = () => {
   );
 
   return {
+    currentIndex: state.currentIndex,
     currentSong: state.currentSong,
+    duration: state.duration,
     error: state.error,
     isLoading: state.isLoading,
     isPlaying: state.isPlaying,
+    progress: state.progress,
+    queue: state.queue,
+    shuffleEnabled: state.shuffleEnabled,
+    nextSong: audioService.nextSong,
     pause: audioService.pauseSound,
-    play: (song: SongItem) => audioService.playSound(song),
+    play: (song: SongItem, queue?: SongItem[]) =>
+      audioService.playSound(song, { queue }),
+    previousSong: audioService.previousSong,
+    seekTo: audioService.seekTo,
     stop: audioService.stopSound,
     toggle: audioService.toggleSound,
+    toggleShuffle: audioService.toggleShuffle,
   };
 };

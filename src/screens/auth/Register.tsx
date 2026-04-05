@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import {
   ActivityIndicator,
   Image,
@@ -13,14 +14,12 @@ import { COLORS } from '../../constants/colors/colors';
 import { showToast } from '../../hooks/useToast';
 import { useAuthForm } from '../../hooks/useAuthForm';
 import { googleLogin, registerUser } from '../../services/auth';
-import { syncAuthenticatedUser } from '../../services/authService';
+import { saveUserToBackend } from '../../services/authService';
 import styles from './styles';
 
 const googleIconImage = require('../../assets/images/googleIcon.png');
 
-
 type RegisterProps = {
-  
   navigation: {
     navigate: (screen: string) => void;
   };
@@ -30,12 +29,6 @@ type RegisterProps = {
     };
   };
 };
-
-const GoogleIcon = () => (
-  <View style={styles.googleIconBadge}>
-    <Text style={styles.googleIconLetter}>G</Text>
-  </View>
-);
 
 const Register = ({ route, navigation }: RegisterProps) => {
   const form = useAuthForm({
@@ -52,18 +45,29 @@ const Register = ({ route, navigation }: RegisterProps) => {
     ? [COLORS.border.default, COLORS.border.default]
     : [...COLORS.gradients.authButton];
 
+  const syncUserToBackend = async (
+    user: FirebaseAuthTypes.User,
+    fallbackName?: string,
+  ) => {
+    try {
+      const result = await saveUserToBackend(user, fallbackName);
+
+      if (result.status === 'existing') {
+        console.info('[Auth] User already exists in backend:', result.user.email);
+        return;
+      }
+
+      console.info('[Auth] User saved to backend successfully:', result.user.email);
+    } catch (error) {
+      console.error('[Auth] Failed to save user to backend:', error);
+    }
+  };
+
   const handleRegister = async () => {
     await form.submit(async values => {
       const user = await registerUser(values.name, values.email, values.password);
-
-      let successMessage = 'Account created successfully';
-      try {
-        await syncAuthenticatedUser(user, values.name);
-      } catch {
-        successMessage = 'Account created. Profile sync is pending.';
-      }
-
-      showToast(successMessage, 'success');
+      await syncUserToBackend(user, values.name);
+      showToast('Account created successfully', 'success');
     });
   };
 
@@ -73,15 +77,8 @@ const Register = ({ route, navigation }: RegisterProps) => {
 
     try {
       const user = await googleLogin();
-
-      let successMessage = `Welcome ${user.displayName || user.email}`;
-      try {
-        await syncAuthenticatedUser(user);
-      } catch {
-        successMessage = `${successMessage}. Profile sync is pending.`;
-      }
-
-      showToast(successMessage, 'success');
+      await syncUserToBackend(user);
+      showToast(`Welcome ${user.displayName || user.email}`, 'success');
     } catch (error) {
       form.setSubmissionError(error, 'Unable to sign in with Google.');
     } finally {
@@ -89,7 +86,17 @@ const Register = ({ route, navigation }: RegisterProps) => {
     }
   };
 
-  const [pressed, setPressed] = useState(false)
+  const handleRegisterPress = () => {
+    handleRegister().catch(error => {
+      console.error('[Auth] Registration flow failed:', error);
+    });
+  };
+
+  const handleGoogleLoginPress = () => {
+    handleGoogleLogin().catch(error => {
+      console.error('[Auth] Google login flow failed:', error);
+    });
+  };
 
   return (
     <LinearGradient
@@ -211,9 +218,7 @@ const Register = ({ route, navigation }: RegisterProps) => {
               autoComplete="password"
               editable={!isBusy}
               returnKeyType="done"
-              onSubmitEditing={() => {
-                void handleRegister();
-              }}
+              onSubmitEditing={handleRegisterPress}
             />
             {form.getFieldError('confirmPassword') ? (
               <Text style={styles.errorText}>
@@ -229,9 +234,7 @@ const Register = ({ route, navigation }: RegisterProps) => {
           ) : null}
 
           <TouchableOpacity
-            onPress={() => {
-              void handleRegister();
-            }}
+            onPress={handleRegisterPress}
             activeOpacity={0.88}
             disabled={isRegisterDisabled}
             style={[
@@ -255,8 +258,6 @@ const Register = ({ route, navigation }: RegisterProps) => {
             </LinearGradient>
           </TouchableOpacity>
 
-
-
           <View style={styles.separatorRow}>
             <View style={styles.separatorLine} />
             <Text style={styles.separatorText}>OR CONTINUE WITH</Text>
@@ -264,9 +265,7 @@ const Register = ({ route, navigation }: RegisterProps) => {
           </View>
 
           <TouchableOpacity
-            onPress={() => {
-              void handleGoogleLogin();
-            }}
+            onPress={handleGoogleLoginPress}
             style={[styles.googleButton, isBusy && styles.disabledButton]}
             disabled={isBusy}
             activeOpacity={0.88}
@@ -279,8 +278,10 @@ const Register = ({ route, navigation }: RegisterProps) => {
                   style={styles.buttonLoader}
                 />
               ) : (
-                
-                <Image source={googleIconImage} style={{ width: 20, height: 20, marginEnd: 10 }} />
+                <Image
+                  source={googleIconImage}
+                  style={styles.googleIconImage}
+                />
               )}
               <Text style={styles.googleText}>
                 {isGoogleLoading

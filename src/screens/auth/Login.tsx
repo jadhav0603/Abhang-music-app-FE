@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import {
   ActivityIndicator,
   ScrollView,
@@ -13,7 +14,7 @@ import { COLORS } from '../../constants/colors/colors';
 import { showToast } from '../../hooks/useToast';
 import { useAuthForm } from '../../hooks/useAuthForm';
 import { googleLogin, loginUser } from '../../services/auth';
-import { syncAuthenticatedUser } from '../../services/authService';
+import { saveUserToBackend } from '../../services/authService';
 import styles from './styles';
 
 const googleIconImage = require('../../assets/images/googleIcon.png');
@@ -23,12 +24,6 @@ type LoginProps = {
     navigate: (screen: string) => void;
   };
 };
-
-// const GoogleIcon = () => (
-//   <View style={styles.googleIconBadge}>
-//     <Text style={styles.googleIconLetter}>G</Text>
-//   </View>
-// );
 
 const Login = ({ navigation }: LoginProps) => {
   const form = useAuthForm({ mode: 'login' });
@@ -40,18 +35,26 @@ const Login = ({ navigation }: LoginProps) => {
     ? [COLORS.border.default, COLORS.border.default]
     : [...COLORS.gradients.authButton];
 
+  const syncUserToBackend = async (user: FirebaseAuthTypes.User) => {
+    try {
+      const result = await saveUserToBackend(user);
+
+      if (result.status === 'existing') {
+        console.info('[Auth] User already exists in backend:', result.user.email);
+        return;
+      }
+
+      console.info('[Auth] User saved to backend successfully:', result.user.email);
+    } catch (error) {
+      console.error('[Auth] Failed to save user to backend:', error);
+    }
+  };
+
   const handleLogin = async () => {
     await form.submit(async values => {
       const user = await loginUser(values.email, values.password);
-
-      let successMessage = 'Login successful';
-      try {
-        await syncAuthenticatedUser(user);
-      } catch {
-        successMessage = 'Login successful. Profile sync is pending.';
-      }
-
-      showToast(successMessage, 'success');
+      await syncUserToBackend(user);
+      showToast('Login successful', 'success');
     });
   };
 
@@ -61,20 +64,25 @@ const Login = ({ navigation }: LoginProps) => {
 
     try {
       const user = await googleLogin();
-
-      let successMessage = `Welcome ${user.displayName || user.email}`;
-      try {
-        await syncAuthenticatedUser(user);
-      } catch {
-        successMessage = `${successMessage}. Profile sync is pending.`;
-      }
-
-      showToast(successMessage, 'success');
+      await syncUserToBackend(user);
+      showToast(`Welcome ${user.displayName || user.email}`, 'success');
     } catch (error) {
       form.setSubmissionError(error, 'Unable to sign in with Google.');
     } finally {
       setIsGoogleLoading(false);
     }
+  };
+
+  const handleLoginPress = () => {
+    handleLogin().catch(error => {
+      console.error('[Auth] Login flow failed:', error);
+    });
+  };
+
+  const handleGoogleLoginPress = () => {
+    handleGoogleLogin().catch(error => {
+      console.error('[Auth] Google login flow failed:', error);
+    });
   };
 
   return (
@@ -144,9 +152,7 @@ const Login = ({ navigation }: LoginProps) => {
               autoComplete="password"
               editable={!isBusy}
               returnKeyType="done"
-              onSubmitEditing={() => {
-                void handleLogin();
-              }}
+              onSubmitEditing={handleLoginPress}
             />
             {form.getFieldError('password') ? (
               <Text style={styles.errorText}>
@@ -162,9 +168,7 @@ const Login = ({ navigation }: LoginProps) => {
           ) : null}
 
           <TouchableOpacity
-            onPress={() => {
-              void handleLogin();
-            }}
+            onPress={handleLoginPress}
             activeOpacity={0.88}
             disabled={isLoginDisabled}
             style={[styles.buttonWrapper, isLoginDisabled && styles.disabledButton]}
@@ -192,9 +196,7 @@ const Login = ({ navigation }: LoginProps) => {
           </View>
 
           <TouchableOpacity
-            onPress={() => {
-              void handleGoogleLogin();
-            }}
+            onPress={handleGoogleLoginPress}
             style={[styles.googleButton, isBusy && styles.disabledButton]}
             disabled={isBusy}
             activeOpacity={0.88}
@@ -207,7 +209,10 @@ const Login = ({ navigation }: LoginProps) => {
                   style={styles.buttonLoader}
                 />
               ) : (
-                <Image source={googleIconImage} style={{ width: 20, height: 20, marginEnd: 10 }} />
+                <Image
+                  source={googleIconImage}
+                  style={styles.googleIconImage}
+                />
               )}
               <Text style={styles.googleText}>
                 {isGoogleLoading

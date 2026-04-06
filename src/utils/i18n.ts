@@ -1,65 +1,52 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import i18n from 'i18next';
+import { initReactI18next, useTranslation } from 'react-i18next';
+
+import en from '../locales/en.json';
+import mr from '../locales/mr.json';
 
 export const APP_LANGUAGE_STORAGE_KEY = 'app_language_preference';
 
-export type AppLanguage = 'english' | 'hindi';
+export type AppLanguage = 'en' | 'mr';
+export type TranslationKey = keyof typeof en;
 
-const DEFAULT_LANGUAGE: AppLanguage = 'english';
+const DEFAULT_LANGUAGE: AppLanguage = 'en';
 
-const translations = {
-  english: {
-    addToFavourites: 'Add to favourites',
-    favouritesAdded: 'Added to favourites.',
-    favouritesEmptyDescription:
-      'Tap the heart on any song to keep it in your favourites.',
-    favouritesEmptyTitle: 'No favourites yet',
-    favouritesLoadError: 'Failed to load favourites.',
-    favouritesSection: 'Favourites',
-    favouritesUpdateError: 'Could not update favourites.',
-    removeFromFavourites: 'Remove from favourites',
-    removedFromFavourites: 'Removed from favourites.',
-    songsEmptyDescription: 'No songs available in this category.',
-    songsTitle: 'Songs',
-  },
-  hindi: {
-    addToFavourites: 'पसंदीदा में जोड़ें',
-    favouritesAdded: 'पसंदीदा में जोड़ा गया।',
-    favouritesEmptyDescription:
-      'किसी भी गीत पर दिल दबाकर उसे अपने पसंदीदा में रखें।',
-    favouritesEmptyTitle: 'अभी कोई पसंदीदा गीत नहीं',
-    favouritesLoadError: 'पसंदीदा लोड नहीं हो सके।',
-    favouritesSection: 'पसंदीदा',
-    favouritesUpdateError: 'पसंदीदा अपडेट नहीं हो सके।',
-    removeFromFavourites: 'पसंदीदा से हटाएं',
-    removedFromFavourites: 'पसंदीदा से हटाया गया।',
-    songsEmptyDescription: 'इस श्रेणी में कोई गीत उपलब्ध नहीं है।',
-    songsTitle: 'गीत',
-  },
-} as const satisfies Record<AppLanguage, Record<string, string>>;
-
-export type TranslationKey = keyof (typeof translations)[AppLanguage];
-
-let currentLanguage: AppLanguage = DEFAULT_LANGUAGE;
-let activeLoadPromise: Promise<AppLanguage> | null = null;
-const languageListeners = new Set<(language: AppLanguage) => void>();
-
-const emitLanguageChange = () => {
-  languageListeners.forEach(listener => listener(currentLanguage));
-};
+const resources = {
+  en: { translation: en },
+  mr: { translation: mr },
+} as const;
 
 const normalizeLanguage = (value?: string | null): AppLanguage => {
-  return value === 'hindi' ? 'hindi' : DEFAULT_LANGUAGE;
+  return value === 'mr' ? 'mr' : DEFAULT_LANGUAGE;
+};
+
+if (!i18n.isInitialized) {
+  i18n.use(initReactI18next).init({
+    fallbackLng: DEFAULT_LANGUAGE,
+    interpolation: {
+      escapeValue: false,
+    },
+    lng: DEFAULT_LANGUAGE,
+    react: {
+      useSuspense: false,
+    },
+    resources,
+  });
+}
+
+let activeLoadPromise: Promise<AppLanguage> | null = null;
+
+export const getCurrentAppLanguage = (): AppLanguage => {
+  return normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
 };
 
 export const getTranslation = (
   key: TranslationKey,
-  language: AppLanguage = currentLanguage,
+  language: AppLanguage = getCurrentAppLanguage(),
 ) => {
-  return translations[language][key] ?? translations.english[key];
+  return String(i18n.t(key, { lng: language }));
 };
-
-export const getCurrentAppLanguage = () => currentLanguage;
 
 export const loadAppLanguage = async (): Promise<AppLanguage> => {
   if (activeLoadPromise) {
@@ -69,13 +56,16 @@ export const loadAppLanguage = async (): Promise<AppLanguage> => {
   activeLoadPromise = (async () => {
     try {
       const storedLanguage = await AsyncStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
-      currentLanguage = normalizeLanguage(storedLanguage);
-    } catch {
-      currentLanguage = DEFAULT_LANGUAGE;
-    }
+      const nextLanguage = normalizeLanguage(storedLanguage);
 
-    emitLanguageChange();
-    return currentLanguage;
+      if (getCurrentAppLanguage() !== nextLanguage) {
+        await i18n.changeLanguage(nextLanguage);
+      }
+
+      return nextLanguage;
+    } catch {
+      return DEFAULT_LANGUAGE;
+    }
   })();
 
   try {
@@ -85,43 +75,30 @@ export const loadAppLanguage = async (): Promise<AppLanguage> => {
   }
 };
 
-export const setAppLanguagePreference = async (language: AppLanguage) => {
-  currentLanguage = language;
-  emitLanguageChange();
+export const changeLanguage = async (language: AppLanguage) => {
+  const nextLanguage = normalizeLanguage(language);
+
+  if (getCurrentAppLanguage() !== nextLanguage) {
+    await i18n.changeLanguage(nextLanguage);
+  }
 
   try {
-    await AsyncStorage.setItem(APP_LANGUAGE_STORAGE_KEY, language);
+    await AsyncStorage.setItem(APP_LANGUAGE_STORAGE_KEY, nextLanguage);
   } catch {
     // Keep the in-memory selection even if persistence fails.
   }
 };
 
-const subscribeToLanguage = (listener: (language: AppLanguage) => void) => {
-  languageListeners.add(listener);
-
-  return () => {
-    languageListeners.delete(listener);
-  };
-};
+export const setAppLanguagePreference = changeLanguage;
 
 export const useI18n = () => {
-  const [language, setLanguage] = useState<AppLanguage>(getCurrentAppLanguage());
-
-  useEffect(() => {
-    const unsubscribe = subscribeToLanguage(setLanguage);
-
-    loadAppLanguage().catch(() => undefined);
-
-    return unsubscribe;
-  }, []);
-
-  const t = useCallback(
-    (key: TranslationKey) => getTranslation(key, language),
-    [language],
+  const { i18n: i18nInstance, t: translate } = useTranslation();
+  const language = normalizeLanguage(
+    i18nInstance.resolvedLanguage ?? i18nInstance.language,
   );
 
   return {
     language,
-    t,
+    t: (key: TranslationKey) => String(translate(key)),
   };
 };

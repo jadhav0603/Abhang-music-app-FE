@@ -143,6 +143,7 @@ export const createStyles = (colors: AppColors, artworkSize: number) =>
     infoBlock: {
       marginTop: 28,
       alignItems: 'center',
+      width: '100%',
     },
     caption: {
       fontFamily: FONTS.medium,
@@ -151,13 +152,48 @@ export const createStyles = (colors: AppColors, artworkSize: number) =>
       textTransform: 'uppercase',
       color: colors.text.secondary,
     },
+    favoriteCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      borderRadius: 24,
+      backgroundColor: colors.overlay.glass,
+      borderWidth: 1,
+      borderColor: colors.border.glass,
+    },
+    favoriteCopy: {
+      flex: 1,
+      gap: 2,
+    },
+    favoriteHint: {
+      fontFamily: FONTS.medium,
+      fontSize: 12,
+      lineHeight: 18,
+      color: colors.text.secondary,
+    },
+    favoriteLabel: {
+      fontFamily: FONTS.bold,
+      fontSize: 14,
+      color: colors.text.heading,
+    },
     title: {
-      marginTop: 10,
       fontFamily: FONTS.display,
       fontSize: 30,
       lineHeight: 36,
       color: colors.text.heading,
-      textAlign: 'center',
+      textAlign: 'left',
+    },
+    titleRow: {
+      width: '100%',
+      marginTop: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+    },
+    titleWrap: {
+      flex: 1,
     },
     artist: {
       marginTop: 10,

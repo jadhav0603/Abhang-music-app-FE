@@ -15,6 +15,7 @@ type FavoriteButtonProps = {
   active: boolean;
   disabled?: boolean;
   onPress: () => void;
+  size?: 'default' | 'large';
   style?: StyleProp<ViewStyle>;
 };
 
@@ -39,11 +40,23 @@ const createStyles = (colors: AppColors) =>
       shadowColor: colors.shadow.base,
       shadowOpacity: 0.16,
       shadowRadius: 12,
-      shadowOffset: {
+  shadowOffset: {
         width: 0,
         height: 6,
       },
       elevation: 5,
+    },
+    buttonLarge: {
+      width: 54,
+      height: 54,
+      borderRadius: 27,
+      shadowOpacity: 0.2,
+      shadowRadius: 16,
+      shadowOffset: {
+        width: 0,
+        height: 8,
+      },
+      elevation: 7,
     },
     buttonActive: {
       borderColor: colors.brand.primary,
@@ -58,6 +71,7 @@ const FavoriteButton = ({
   active,
   disabled = false,
   onPress,
+  size = 'default',
   style,
 }: FavoriteButtonProps) => {
   const scale = useRef(new Animated.Value(1)).current;
@@ -107,6 +121,7 @@ const FavoriteButton = ({
         onPress={onPress}
         style={[
           styles.button,
+          size === 'large' && styles.buttonLarge,
           active && styles.buttonActive,
           disabled && styles.buttonDisabled,
         ]}
@@ -115,7 +130,7 @@ const FavoriteButton = ({
           color={active ? colors.primary : colors.text.secondary}
           fill={active ? colors.primary : undefined}
           name="heart"
-          size={18}
+          size={size === 'large' ? 24 : 18}
           strokeWidth={active ? 1.2 : 1.9}
         />
       </Pressable>

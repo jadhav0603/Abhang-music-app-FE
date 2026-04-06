@@ -9,15 +9,11 @@ import {
 import { AppColors } from '../../constants/colors/colors';
 import FONTS from '../../constants/fonts/font';
 import { useAppTheme } from '../../hooks/useAppTheme';
-import FavoriteButton from '../common/FavoriteButton';
 
 type SongListItemProps = {
   artist: string;
   image?: string;
-  isFavorite?: boolean;
-  isFavoriteDisabled?: boolean;
   onPress?: () => void;
-  onToggleFavorite?: () => void;
   title: string;
 };
 
@@ -70,20 +66,6 @@ const createStyles = (colors: AppColors) =>
       flex: 1,
       padding: 14,
     },
-    topRow: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      justifyContent: 'space-between',
-      gap: 12,
-    },
-    titleWrap: {
-      flex: 1,
-      paddingTop: 2,
-    },
-    favoriteButton: {
-      marginTop: -2,
-      marginRight: -2,
-    },
     title: {
       fontFamily: FONTS.bold,
       fontSize: 15,
@@ -102,10 +84,7 @@ const createStyles = (colors: AppColors) =>
 const SongListItem = ({
   artist,
   image,
-  isFavorite = false,
-  isFavoriteDisabled = false,
   onPress,
-  onToggleFavorite,
   title,
 }: SongListItemProps) => {
   const { colors } = useAppTheme();
@@ -126,26 +105,12 @@ const SongListItem = ({
             <Text style={styles.imageFallbackText}>No cover</Text>
           </View>
         )}
-
       </View>
 
       <View style={styles.content}>
-        <View style={styles.topRow}>
-          <View style={styles.titleWrap}>
-            <Text numberOfLines={2} style={styles.title}>
-              {title}
-            </Text>
-          </View>
-
-          {onToggleFavorite ? (
-            <FavoriteButton
-              active={isFavorite}
-              disabled={isFavoriteDisabled}
-              onPress={onToggleFavorite}
-              style={styles.favoriteButton}
-            />
-          ) : null}
-        </View>
+        <Text numberOfLines={2} style={styles.title}>
+          {title}
+        </Text>
 
         <Text numberOfLines={1} style={styles.artist}>
           {artist}

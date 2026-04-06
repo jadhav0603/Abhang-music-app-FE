@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import {
   Image,
   StyleSheet,
@@ -8,12 +8,9 @@ import {
 } from 'react-native';
 import { AppColors } from '../../constants/colors/colors';
 import { useAppTheme } from '../../hooks/useAppTheme';
-import { useFavorites } from '../../hooks/useFavorites';
-import FavoriteButton from '../common/FavoriteButton';
 import SongListItem from './SongListItem';
 import { SongItem } from '../../services/songTypes';
 import FONTS from '../../constants/fonts/font';
-
 
 interface SongGridCardProps {
   isGrid?: boolean;
@@ -35,7 +32,7 @@ const createStyles = (colors: AppColors) =>
       elevation: 4,
       borderWidth: 1,
       borderColor: colors.border.subtle,
-      },
+    },
     gridCard: {
       flex: 1,
       marginHorizontal: 8,
@@ -49,9 +46,6 @@ const createStyles = (colors: AppColors) =>
     image: {
       backgroundColor: colors.background.surfaceMuted,
     },
-    imageContainer: {
-      position: 'relative',
-    },
     imageContainerGrid: {
       width: '100%',
     },
@@ -59,14 +53,9 @@ const createStyles = (colors: AppColors) =>
       width: '100%',
       height: 170,
     },
-       imageList: {
+    imageList: {
       width: 110,
       height: '100%',
-    },
-    favoriteButton: {
-      position: 'absolute',
-      top: 12,
-      right: 12,
     },
     fallback: {
       alignItems: 'center',
@@ -88,7 +77,7 @@ const createStyles = (colors: AppColors) =>
       gap: 6,
     },
     title: {
-       fontFamily: FONTS.bold,
+      fontFamily: FONTS.bold,
       fontSize: 15,
       color: colors.text.heading,
     },
@@ -102,24 +91,14 @@ const createStyles = (colors: AppColors) =>
 
 const SongGridCard = ({ isGrid = true, song, onPress }: SongGridCardProps) => {
   const { colors } = useAppTheme();
-  const { isFavorite, isUpdating, toggleFavorite } = useFavorites();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const liked = isFavorite(song);
-  const updating = isUpdating(song);
-
-  const handleFavoritePress = useCallback(() => {
-    toggleFavorite(song).catch(() => undefined);
-  }, [song, toggleFavorite]);
 
   if (!isGrid) {
     return (
       <SongListItem
         artist={song.artist}
         image={song.image}
-        isFavorite={liked}
-        isFavoriteDisabled={updating}
         onPress={onPress ? () => onPress(song) : undefined}
-        onToggleFavorite={handleFavoritePress}
         title={song.title}
       />
     );
@@ -130,42 +109,16 @@ const SongGridCard = ({ isGrid = true, song, onPress }: SongGridCardProps) => {
       activeOpacity={0.88}
       disabled={!onPress}
       onPress={() => onPress?.(song)}
-      style={[
-        styles.card,
-        styles.gridCard,
-      ]}
+      style={[styles.card, styles.gridCard]}
     >
-      <View
-        style={[
-          styles.imageContainer,
-          styles.imageContainerGrid,
-        ]}
-      >
+      <View style={styles.imageContainerGrid}>
         {song.image ? (
-          <Image
-            source={{ uri: song.image }}
-            style={[
-              styles.image,
-              styles.imageGrid,
-            ]}
-          />
+          <Image source={{ uri: song.image }} style={[styles.image, styles.imageGrid]} />
         ) : (
-          <View
-            style={[
-              styles.fallback,
-              styles.fallbackGrid,
-            ]}
-          >
+          <View style={[styles.fallback, styles.fallbackGrid]}>
             <Text style={styles.fallbackText}>No cover</Text>
           </View>
         )}
-
-        <FavoriteButton
-          active={liked}
-          disabled={updating}
-          onPress={handleFavoritePress}
-          style={styles.favoriteButton}
-        />
       </View>
 
       <View style={styles.body}>

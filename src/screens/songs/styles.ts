@@ -19,6 +19,9 @@ export const createStyles = (colors: AppColors) =>
       paddingTop: 16,
       paddingBottom: 8,
     },
+    bannerContainer: {
+      marginTop: 18,
+    },
     headerTopRow: {
       flexDirection: 'row',
       alignItems: 'center',

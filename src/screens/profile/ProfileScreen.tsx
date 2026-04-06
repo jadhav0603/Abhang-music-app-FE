@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react';
+import { useIsFocused } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import InterstitialAd from '../../components/ads/InterstitialAd';
 import ProfileHeader from '../../components/profile/ProfileHeader';
 import SettingsItem from '../../components/profile/SettingsItem';
 import { useAppTheme } from '../../hooks/useAppTheme';
@@ -10,6 +13,8 @@ import { createStyles } from './styles';
 const ProfileScreen = () => {
   const { colors, isDarkMode } = useAppTheme();
   const { profile, sections } = useProfile();
+  const isFocused = useIsFocused();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
@@ -28,12 +33,9 @@ const ProfileScreen = () => {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.titleBlock}>
-            <Text style={styles.eyebrow}>Account Center</Text>
-            <Text style={styles.title}>Profile</Text>
-            <Text style={styles.subtitle}>
-              Keep your identity, preferences, and support actions all in one
-              calm place.
-            </Text>
+            <Text style={styles.eyebrow}>{t('profileEyebrow')}</Text>
+            <Text style={styles.title}>{t('profileTitle')}</Text>
+            <Text style={styles.subtitle}>{t('profileSubtitle')}</Text>
           </View>
 
           <ProfileHeader {...profile} />
@@ -58,6 +60,8 @@ const ProfileScreen = () => {
           ))}
         </ScrollView>
       </View>
+
+      <InterstitialAd active={isFocused} placement="profile" />
     </SafeAreaView>
   );
 };

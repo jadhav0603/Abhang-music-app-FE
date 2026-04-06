@@ -12,6 +12,9 @@ export const createStyles = (colors: AppColors) =>
       paddingTop: 28,
       paddingBottom: 160,
     },
+    bannerContainer: {
+      marginHorizontal: 16,
+    },
     orbTop: {
       position: 'absolute',
       top: -120,

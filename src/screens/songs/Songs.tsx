@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import BannerAd from '../../components/ads/BannerAd';
 import CategorySwitcher from '../../components/song/CategorySwitcher';
 import SongGridCard from '../../components/song/SongGridCard';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
@@ -83,7 +84,7 @@ const SongsScreen = () => {
               {isGrid ? GRID_ICON : LIST_ICON}
             </Text>
             <Text style={songScreenStyles.toggleLabel}>
-              {isGrid ? 'Grid View' : 'List View'}
+              {isGrid ? t('songsGridView') : t('songsListView')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -92,6 +93,7 @@ const SongsScreen = () => {
           activeCategory={activeCategory}
           onSelectCategory={selectCategory}
         />
+        <BannerAd placement="songs" style={songScreenStyles.bannerContainer} />
       </View>
     ),
     [
@@ -140,6 +142,8 @@ const SongsScreen = () => {
         showsVerticalScrollIndicator={false}
         windowSize={5}
       />
+
+      
     </View>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Image,
   StyleSheet,
@@ -121,6 +122,7 @@ const ProfileHeader = ({
   onEditProfile,
 }: ProfileHeaderProps) => {
   const { colors } = useAppTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
@@ -154,7 +156,7 @@ const ProfileHeader = ({
         style={styles.editButton}
       >
         <ProfileIcon color={colors.brand.primary} name="edit" />
-        <Text style={styles.editButtonText}>Edit Profile</Text>
+        <Text style={styles.editButtonText}>{t('profileEditProfile')}</Text>
       </TouchableOpacity>
     </LinearGradient>
   );

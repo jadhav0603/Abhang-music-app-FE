@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import BannerAd from '../../components/ads/BannerAd';
 import SearchBar from '../../components/common/SearchBar';
 import BannerCarousel from '../../components/home/BannerCarousel';
 import HomeHeader from '../../components/home/HomeHeader';
@@ -21,6 +22,7 @@ import { useAppTheme } from '../../hooks/useAppTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHome } from '../../hooks/useHome';
 import { showToast } from '../../hooks/useToast';
+import { useI18n } from '../../utils/i18n';
 import { RootTabScreenNavigationProp } from '../../navigation/types';
 import { logout } from '../../services/auth';
 import { SongItem } from '../../services/songTypes';
@@ -28,7 +30,7 @@ import { createStyles } from './styles';
 
 type HomeNavigationProp = RootTabScreenNavigationProp<'Home'>;
 
-const toDisplayName = (displayName?: string | null, email?: string | null) => {
+const toDisplayName = (displayName?: string | null, email?: string | null, fallback?: string) => {
   const trimmedDisplayName = displayName?.trim();
 
   if (trimmedDisplayName) {
@@ -38,7 +40,7 @@ const toDisplayName = (displayName?: string | null, email?: string | null) => {
   const emailPrefix = email?.split('@')[0]?.trim();
 
   if (!emailPrefix) {
-    return 'Devotional Listener';
+    return fallback || 'Devotional Listener';
   }
 
   return emailPrefix
@@ -53,6 +55,7 @@ const HomeScreen = () => {
   const { colors } = useAppTheme();
   const { user } = useAuth();
   const { play } = useAudioPlayer();
+  const { t } = useI18n();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     activeSearchTerm,
@@ -72,8 +75,8 @@ const HomeScreen = () => {
   } = useHome();
 
   const userName = useMemo(
-    () => toDisplayName(user?.displayName, user?.email),
-    [user?.displayName, user?.email],
+    () => toDisplayName(user?.displayName, user?.email, t('devotionalListener')),
+    [user?.displayName, user?.email, t],
   );
 
   const handleLogout = useCallback(async () => {
@@ -172,11 +175,13 @@ const HomeScreen = () => {
             placeholder="Search by song, artist, or category"
             value={search}
           />
+
+          <BannerAd placement="home" style={styles.bannerContainer} />
         </View>
 
         {hasSearchQuery ? (
           <View style={styles.sectionsWrapper}>
-            <SectionHeader title="Search Results" />
+            <SectionHeader title={t('songsTitle')} />
 
             {isSearchPending ? (
               <View style={styles.searchStatusCard}>

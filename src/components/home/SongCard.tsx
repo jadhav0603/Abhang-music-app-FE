@@ -8,8 +8,6 @@ import {
 } from 'react-native';
 import { AppColors } from '../../constants/colors/colors';
 import { useAppTheme } from '../../hooks/useAppTheme';
-import { useFavorites } from '../../hooks/useFavorites';
-import FavoriteButton from '../common/FavoriteButton';
 import { SongItem } from '../../services/songTypes';
 
 type SongCardProps = {
@@ -25,19 +23,11 @@ const createStyles = (colors: AppColors) =>
       marginVertical: 8,
       gap: 8,
     },
-    imageContainer: {
-      position: 'relative',
-    },
     image: {
       width: '100%',
       height: 120,
       borderRadius: 18,
       backgroundColor: colors.background.surfaceMuted,
-    },
-    favoriteButton: {
-      position: 'absolute',
-      top: 10,
-      right: 10,
     },
     fallback: {
       width: '100%',
@@ -65,18 +55,11 @@ const createStyles = (colors: AppColors) =>
 
 const SongCard = ({ onPress, song }: SongCardProps) => {
   const { colors } = useAppTheme();
-  const { isFavorite, isUpdating, toggleFavorite } = useFavorites();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const liked = isFavorite(song);
-  const updating = isUpdating(song);
 
   const handleCardPress = useCallback(() => {
     onPress?.(song);
   }, [onPress, song]);
-
-  const handleFavoritePress = useCallback(() => {
-    toggleFavorite(song).catch(() => undefined);
-  }, [song, toggleFavorite]);
 
   return (
     <TouchableOpacity
@@ -85,21 +68,13 @@ const SongCard = ({ onPress, song }: SongCardProps) => {
       onPress={handleCardPress}
       style={styles.card}
     >
-      <View style={styles.imageContainer}>
-        {song.image ? (
-          <Image source={{ uri: song.image }} style={styles.image} />
-        ) : (
-          <View style={styles.fallback}>
-            <Text style={styles.fallbackText}>No cover</Text>
-          </View>
-        )}
-        <FavoriteButton
-          active={liked}
-          disabled={updating}
-          onPress={handleFavoritePress}
-          style={styles.favoriteButton}
-        />
-      </View>
+      {song.image ? (
+        <Image source={{ uri: song.image }} style={styles.image} />
+      ) : (
+        <View style={styles.fallback}>
+          <Text style={styles.fallbackText}>No cover</Text>
+        </View>
+      )}
 
       <Text numberOfLines={1} style={styles.title}>
         {song.title}

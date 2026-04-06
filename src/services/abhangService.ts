@@ -12,7 +12,7 @@ export interface AbhangSong {
   updateddate: string;
 }
 
-export const ABHANG_CATEGORIES = ['All', 'Gavalani', 'Abhang', 'New'] as const;
+export const ABHANG_CATEGORIES = ['All', 'Abhang', 'Gavalani','New'] as const;
 export type AbhangCategory = typeof ABHANG_CATEGORIES[number];
 
 const categoryAlbumMap: Record<AbhangCategory, string | null> = {

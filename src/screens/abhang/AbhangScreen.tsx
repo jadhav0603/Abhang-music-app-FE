@@ -10,9 +10,11 @@ import {
 } from 'react-native';
 import AbhangCard from '../../components/abhang/AbhangCard';
 import CategoryTabs from '../../components/abhang/CategoryTabs';
+import BannerAd from '../../components/ads/BannerAd';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAbhang } from '../../hooks/useAbhang';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { useI18n } from '../../utils/i18n';
 import { RootTabScreenNavigationProp } from '../../navigation/types';
 import type { AbhangSong } from '../../services/abhangService';
 import { normalizeSong } from '../../services/songTypes';
@@ -27,6 +29,7 @@ const AbhangScreen = () => {
   const navigation = useNavigation<AbhangNavigationProp>();
   const { colors } = useAppTheme();
   const { play } = useAudioPlayer();
+  const { t } = useI18n();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     loading,
@@ -54,6 +57,26 @@ const AbhangScreen = () => {
     }).start();
   }, [fadeAnim]);
 
+  const listHeader = useMemo(
+    () => (
+      <View style={styles.listHeaderContent}>
+        <CategoryTabs
+          activeCategory={selectedCategory}
+          categories={categories}
+          onSelectCategory={setSelectedCategory}
+        />
+        <BannerAd placement="abhang" style={styles.bannerContainer} />
+      </View>
+    ),
+    [
+      categories,
+      selectedCategory,
+      setSelectedCategory,
+      styles.bannerContainer,
+      styles.listHeaderContent,
+    ],
+  );
+
   const handleSongPress = React.useCallback(
     (song: AbhangSong) => {
       const normalizedSong =
@@ -77,7 +100,7 @@ const AbhangScreen = () => {
   if (error) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyTitle}>Unable to load Abhang songs</Text>
+        <Text style={styles.emptyTitle}>{t('abhangUnableToLoad')}</Text>
         <Text style={styles.emptySubtitle}>{error}</Text>
       </View>
     );
@@ -87,8 +110,8 @@ const AbhangScreen = () => {
     <Animated.View style={[styles.container, animatedContainerStyle]}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Abhang</Text>
-          <Text style={styles.subtitle}>Devotional songs by category</Text>
+          <Text style={styles.title}>{t('abhangTitle')}</Text>
+          <Text style={styles.subtitle}>{t('abhangSubtitle')}</Text>
         </View>
 
         <TouchableOpacity
@@ -98,7 +121,7 @@ const AbhangScreen = () => {
         >
           <Text style={styles.toggleIcon}>{isGrid ? GRID_ICON : LIST_ICON}</Text>
           <Text style={styles.toggleLabel}>
-            {isGrid ? 'Grid View' : 'List View'}
+            {isGrid ? t('abhangGridView') : t('abhangListView')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -111,21 +134,14 @@ const AbhangScreen = () => {
         keyExtractor={item => item.song_id.toString()}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>No abhang songs available</Text>
+            <Text style={styles.emptyTitle}>{t('abhangEmptyTitle')}</Text>
             <Text style={styles.emptySubtitle}>
-              Change the category or toggle the layout to browse more devotional
-              songs.
+              {t('abhangEmptySubtitle')}
             </Text>
           </View>
         }
         ListFooterComponent={<View style={styles.listFooter} />}
-        ListHeaderComponent={
-          <CategoryTabs
-            activeCategory={selectedCategory}
-            categories={categories}
-            onSelectCategory={setSelectedCategory}
-          />
-        }
+        ListHeaderComponent={listHeader}
         ListHeaderComponentStyle={styles.listHeader}
         numColumns={isGrid ? 2 : 1}
         renderItem={({ item }) => (

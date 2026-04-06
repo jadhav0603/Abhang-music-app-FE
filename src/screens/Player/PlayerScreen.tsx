@@ -16,8 +16,10 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import FavoriteButton from '../../components/common/FavoriteButton';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { useFavorites } from '../../hooks/useFavorites';
 import type { RootStackParamList } from '../../navigation/types';
 import { createProgressStyles, createStyles } from './styles';
 
@@ -80,6 +82,7 @@ const PlayerScreen = ({ navigation, route }: PlayerScreenProps) => {
     toggle,
     toggleShuffle,
   } = useAudioPlayer();
+  const { isFavorite, isUpdating, toggleFavorite } = useFavorites();
   const routeSong = route.params?.song;
   const activeSong = currentSong ?? routeSong ?? null;
   const resolvedDuration = duration > 0 ? duration : activeSong?.duration ?? 0;
@@ -121,6 +124,8 @@ const PlayerScreen = ({ navigation, route }: PlayerScreenProps) => {
     activeSong?.song_thumbnail_url;
   const artworkFallbackLabel =
     activeSong?.title.trim().charAt(0).toUpperCase() || 'N';
+  const isTrackFavorite = activeSong ? isFavorite(activeSong) : false;
+  const isFavoritePending = activeSong ? isUpdating(activeSong) : false;
 
   useEffect(() => {
     if (!currentSong && routeSong) {
@@ -147,6 +152,14 @@ const PlayerScreen = ({ navigation, route }: PlayerScreenProps) => {
   const handleToggleShuffle = useCallback(() => {
     toggleShuffle().catch(() => undefined);
   }, [toggleShuffle]);
+
+  const handleFavoritePress = useCallback(() => {
+    if (!activeSong) {
+      return;
+    }
+
+    toggleFavorite(activeSong).catch(() => undefined);
+  }, [activeSong, toggleFavorite]);
 
   const handleSeekLayout = useCallback((event: LayoutChangeEvent) => {
     setSeekTrackWidth(event.nativeEvent.layout.width);
@@ -308,9 +321,32 @@ const PlayerScreen = ({ navigation, route }: PlayerScreenProps) => {
 
           <View style={styles.infoBlock}>
             <Text style={styles.caption}>Immersive Playback</Text>
-            <Text numberOfLines={3} style={styles.title}>
-              {activeSong.title}
-            </Text>
+            <View style={styles.titleRow}>
+              <View style={styles.titleWrap}>
+                <Text numberOfLines={3} style={styles.title}>
+                  {activeSong.title}
+                </Text>
+              </View>
+
+              <View style={styles.favoriteCard}>
+                <FavoriteButton
+                  active={isTrackFavorite}
+                  disabled={isFavoritePending}
+                  onPress={handleFavoritePress}
+                  size="large"
+                />
+                <View style={styles.favoriteCopy}>
+                  <Text style={styles.favoriteLabel}>
+                    {isTrackFavorite ? 'Saved' : 'Favourite'}
+                  </Text>
+                  <Text style={styles.favoriteHint}>
+                    {isTrackFavorite
+                      ? 'Added to your devotional list'
+                      : 'Tap to save this track'}
+                  </Text>
+                </View>
+              </View>
+            </View>
             <Text numberOfLines={2} style={styles.artist}>
               {activeSong.artist}
             </Text>

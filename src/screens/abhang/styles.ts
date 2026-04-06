@@ -43,6 +43,9 @@ export const createStyles = (colors: AppColors) =>
       borderWidth: 1,
       borderColor: colors.border.subtle,
     },
+    bannerContainer: {
+      marginTop: 4,
+    },
     toggleIcon: {
       color: colors.brand.primary,
       fontSize: 16,
@@ -61,6 +64,9 @@ export const createStyles = (colors: AppColors) =>
     listHeader: {
       paddingTop: 20,
       paddingBottom: 18,
+    },
+    listHeaderContent: {
+      gap: 18,
     },
     columnWrapper: {
       justifyContent: 'space-between',

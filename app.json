@@ -1,4 +1,8 @@
 {
   "name": "RN_Vijay_Jadhav",
-  "displayName": "RN_Vijay_Jadhav"
+  "displayName": "RN_Vijay_Jadhav",
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-4990566082385266~3709992985",
+    "ios_app_id": "ca-app-pub-3940256099942544~1458002511"
+  }
 }

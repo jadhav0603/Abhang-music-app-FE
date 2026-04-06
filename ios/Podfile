@@ -17,6 +17,7 @@ end
 target 'RN_Vijay_Jadhav' do
   config = use_native_modules!
 
+  $RNGoogleMobileAdsAsStaticFramework = true
   use_frameworks! :linkage => :static
   $RNFirebaseAsStaticFramework = true
 

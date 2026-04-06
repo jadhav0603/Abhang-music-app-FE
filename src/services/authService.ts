@@ -1,5 +1,5 @@
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { Platform } from 'react-native';
+import { buildApiUrl } from './apiConfig';
 
 type SavedUser = {
   _id: string;
@@ -34,14 +34,7 @@ type ParsedResponseBody = {
   text: string | null;
 };
 
-const API_HOST = Platform.select({
-  android: '10.0.2.2',
-  ios: 'localhost',
-  default: 'localhost',
-});
-
-export const API_BASE_URL = `http://${API_HOST}:5000`;
-const SAVE_USER_ENDPOINT = `${API_BASE_URL}/api/auth/save-user`;
+const SAVE_USER_ENDPOINT = buildApiUrl('/api/auth/save-user');
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof Error && error.message.trim()) {

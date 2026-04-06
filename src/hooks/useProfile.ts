@@ -1,13 +1,10 @@
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 import { SettingsItemProps } from '../components/profile/SettingsItem';
 import { logout } from '../services/auth';
-import {
-  AppLanguage,
-  loadAppLanguage,
-  setAppLanguagePreference,
-} from '../utils/i18n';
+import { AppLanguage, TranslationKey, changeLanguage } from '../utils/i18n';
 import { useAuth } from './useAuth';
 import { useAppTheme } from './useAppTheme';
 import { showToast } from './useToast';
@@ -19,22 +16,10 @@ export type ProfileSection = {
   title: string;
 };
 
-const MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-const getFallbackName = (user: FirebaseAuthTypes.User | null) => {
+const getFallbackName = (
+  user: FirebaseAuthTypes.User | null,
+  fallbackLabel: string,
+) => {
   const displayName = user?.displayName?.trim();
 
   if (displayName) {
@@ -51,7 +36,7 @@ const getFallbackName = (user: FirebaseAuthTypes.User | null) => {
       .join(' ');
   }
 
-  return 'Devotional Listener';
+  return fallbackLabel;
 };
 
 const getInitials = (name: string) => {
@@ -60,165 +45,213 @@ const getInitials = (name: string) => {
   return parts.map(part => part.charAt(0).toUpperCase()).join('') || 'DL';
 };
 
-const getMemberLabel = (creationTime?: string | null) => {
+const getMemberLabel = (
+  creationTime: string | null | undefined,
+  language: AppLanguage,
+  translate: (
+    key: TranslationKey,
+    options?: Record<string, string>,
+  ) => string,
+) => {
   if (!creationTime) {
-    return 'Signed in securely';
+    return translate('profileSignedInSecurely');
   }
 
   const date = new Date(creationTime);
 
   if (Number.isNaN(date.getTime())) {
-    return 'Signed in securely';
+    return translate('profileSignedInSecurely');
   }
 
-  return `Member since ${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`;
+  try {
+    const locale = language === 'mr' ? 'mr-IN' : 'en-US';
+    const formattedDate = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+
+    return translate('profileMemberSince', { date: formattedDate });
+  } catch {
+    return translate('profileSignedInSecurely');
+  }
 };
 
 export const useProfile = () => {
   const { user } = useAuth();
   const { isDarkMode, toggleTheme } = useAppTheme();
-  const [language, setLanguage] = useState<AppLanguage>('english');
+  const { i18n, t } = useTranslation();
 
-  useEffect(() => {
-    let isMounted = true;
+  const language: AppLanguage =
+    (i18n.resolvedLanguage ?? i18n.language) === 'mr' ? 'mr' : 'en';
 
-    const loadLanguagePreference = async () => {
-      const storedLanguage = await loadAppLanguage();
+  const translate = useCallback(
+    (key: TranslationKey, options?: Record<string, string>) =>
+      String(t(key, options)),
+    [t],
+  );
 
-      if (isMounted) {
-        setLanguage(storedLanguage);
-      }
-    };
-
-    loadLanguagePreference();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const name = getFallbackName(user);
-  const initials = getInitials(name);
-  const email = user?.email ?? 'No email connected';
-  const memberLabel = getMemberLabel(user?.metadata.creationTime);
+  const name = useMemo(
+    () => getFallbackName(user, translate('profileFallbackName')),
+    [translate, user],
+  );
+  const initials = useMemo(() => getInitials(name), [name]);
+  const email = user?.email ?? translate('profileNoEmail');
+  const memberLabel = useMemo(
+    () => getMemberLabel(user?.metadata.creationTime, language, translate),
+    [language, translate, user?.metadata.creationTime],
+  );
 
   const handleEditProfile = useCallback(() => {
     Alert.alert(
-      'Edit Profile',
-      'Connect this button to your edit-profile form or modal when that flow is ready.',
+      translate('profileEditProfile'),
+      translate('profileEditProfileMessage'),
     );
-  }, []);
+  }, [translate]);
 
-  const handleLanguageToggle = useCallback(async () => {
-    const nextLanguage: AppLanguage =
-      language === 'english' ? 'hindi' : 'english';
+  const handleLanguageChange = useCallback(
+    async (nextLanguage: AppLanguage) => {
+      if (nextLanguage === language) {
+        return;
+      }
 
-    setLanguage(nextLanguage);
-    await setAppLanguagePreference(nextLanguage);
-
-    showToast(`Language switched to ${nextLanguage}.`, 'success');
-  }, [language]);
+      await changeLanguage(nextLanguage);
+      showToast(
+        translate('profileLanguageSwitched', {
+          language: translate(
+            nextLanguage === 'en' ? 'languageEnglish' : 'languageMarathi',
+          ),
+        }),
+        'success',
+      );
+    },
+    [language, translate],
+  );
 
   const handleThemeToggle = useCallback(async () => {
     await toggleTheme();
-    showToast(`Dark mode ${isDarkMode ? 'disabled' : 'enabled'}.`, 'success');
-  }, [isDarkMode, toggleTheme]);
+    showToast(
+      translate(isDarkMode ? 'profileThemeDisabled' : 'profileThemeEnabled'),
+      'success',
+    );
+  }, [isDarkMode, toggleTheme, translate]);
 
   const handlePrivacyPolicy = useCallback(() => {
     Alert.alert(
-      'Privacy Policy',
-      'Add your live Privacy Policy URL inside src/hooks/useProfile.ts to launch it from this setting.',
+      translate('profilePrivacyPolicyTitle'),
+      translate('profilePrivacyPolicyMessage'),
     );
-  }, []);
+  }, [translate]);
 
   const handleAboutUs = useCallback(() => {
     Alert.alert(
-      'About Us',
-      'Point this item to your About screen or website once that content is available.',
+      translate('profileAboutUsTitle'),
+      translate('profileAboutUsMessage'),
     );
-  }, []);
+  }, [translate]);
 
   const handleContactUs = useCallback(() => {
     Alert.alert(
-      'Contact Us',
-      'Add your support email, WhatsApp flow, or contact screen inside src/hooks/useProfile.ts to complete this action.',
+      translate('profileContactUsTitle'),
+      translate('profileContactUsMessage'),
     );
-  }, []);
+  }, [translate]);
 
   const handleLogout = useCallback(async () => {
     try {
       await logout();
-      showToast('Logged out successfully.', 'success');
+      showToast(translate('profileLogoutSuccess'), 'success');
     } catch {
-      showToast('Logout failed. Please try again.', 'error');
+      showToast(translate('profileLogoutFailure'), 'error');
     }
-  }, []);
+  }, [translate]);
 
   const sections = useMemo<ProfileSection[]>(
     () => [
       {
         id: 'preferences',
-        title: 'Preferences',
-        description: 'Tune the experience for how you want to browse and listen.',
+        title: translate('profilePreferencesTitle'),
+        description: translate('profilePreferencesDescription'),
         items: [
           {
-            id: 'language',
+            id: 'language-en',
             icon: 'language',
-            title: 'Language',
-            subtitle: 'Switch between English and Hindi labels.',
-            value: language === 'english' ? 'English' : 'Hindi',
-            onPress: handleLanguageToggle,
+            title: translate('profileLanguageEnglishTitle'),
+            subtitle: translate('profileLanguageEnglishSubtitle'),
+            value:
+              language === 'en'
+                ? translate('profileLanguageSelected')
+                : undefined,
+            onPress: () => {
+              handleLanguageChange('en').catch(() => undefined);
+            },
+            showChevron: false,
+          },
+          {
+            id: 'language-mr',
+            icon: 'language',
+            title: translate('profileLanguageMarathiTitle'),
+            subtitle: translate('profileLanguageMarathiSubtitle'),
+            value:
+              language === 'mr'
+                ? translate('profileLanguageSelected')
+                : undefined,
+            onPress: () => {
+              handleLanguageChange('mr').catch(() => undefined);
+            },
+            showChevron: false,
           },
           {
             id: 'dark-mode',
             icon: 'moon',
-            title: 'Dark Mode',
-            subtitle: 'Use a calmer, low-glare visual theme.',
+            title: translate('profileDarkModeTitle'),
+            subtitle: translate('profileDarkModeSubtitle'),
             type: 'toggle',
             toggleValue: isDarkMode,
-            onToggle: handleThemeToggle,
+            onToggle: () => {
+              handleThemeToggle().catch(() => undefined);
+            },
             showChevron: false,
           },
         ],
       },
       {
         id: 'support',
-        title: 'Support',
-        description: 'Keep the core legal and support links close at hand.',
+        title: translate('profileSupportTitle'),
+        description: translate('profileSupportDescription'),
         items: [
           {
             id: 'privacy-policy',
             icon: 'shield',
-            title: 'Privacy Policy',
-            subtitle: 'Review how account and listening data is handled.',
+            title: translate('profilePrivacyPolicyTitle'),
+            subtitle: translate('profilePrivacyPolicySubtitle'),
             onPress: handlePrivacyPolicy,
           },
           {
             id: 'about-us',
             icon: 'info',
-            title: 'About Us',
-            subtitle: 'Share the story behind the devotional music experience.',
+            title: translate('profileAboutUsTitle'),
+            subtitle: translate('profileAboutUsSubtitle'),
             onPress: handleAboutUs,
           },
           {
             id: 'contact-us',
             icon: 'mail',
-            title: 'Contact Us',
-            subtitle: 'Connect this row to your support or contact channel.',
+            title: translate('profileContactUsTitle'),
+            subtitle: translate('profileContactUsSubtitle'),
             onPress: handleContactUs,
           },
         ],
       },
       {
         id: 'session',
-        title: 'Session',
-        description: 'Manage the active account on this device.',
+        title: translate('profileSessionTitle'),
+        description: translate('profileSessionDescription'),
         items: [
           {
             id: 'logout',
             icon: 'logout',
-            title: 'Logout',
-            subtitle: 'Securely sign out of the current account.',
+            title: translate('profileLogoutTitle'),
+            subtitle: translate('profileLogoutSubtitle'),
             onPress: handleLogout,
             showChevron: false,
             variant: 'danger',
@@ -229,12 +262,13 @@ export const useProfile = () => {
     [
       handleAboutUs,
       handleContactUs,
-      handleLanguageToggle,
+      handleLanguageChange,
       handleLogout,
       handlePrivacyPolicy,
       handleThemeToggle,
       isDarkMode,
       language,
+      translate,
     ],
   );
 

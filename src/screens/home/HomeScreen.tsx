@@ -17,7 +17,7 @@ import RatingModal from '../../components/home/RatingModal';
 import SectionHeader from '../../components/home/SectionHeader';
 import SkeletonLoader from '../../components/home/SkeletonLoader';
 import SongCard from '../../components/home/SongCard';
-import { useAudioPlayer } from '../../hooks/useAudioPlayer';
+import { useAudioPlayerControls } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHome } from '../../hooks/useHome';
@@ -54,7 +54,7 @@ const HomeScreen = () => {
   const navigation = useNavigation<HomeNavigationProp>();
   const { colors } = useAppTheme();
   const { user } = useAuth();
-  const { play } = useAudioPlayer();
+  const { play } = useAudioPlayerControls();
   const { t } = useI18n();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const {
@@ -118,7 +118,10 @@ const HomeScreen = () => {
             contentContainerStyle={styles.horizontalListContent}
             data={data}
             horizontal
+            initialNumToRender={5}
             keyExtractor={keyExtractor}
+            maxToRenderPerBatch={5}
+            removeClippedSubviews
             renderItem={({ item }: ListRenderItemInfo<SongItem>) => (
               <SongCard
                 onPress={selectedSong => handleSongPress(selectedSong, data)}
@@ -126,6 +129,7 @@ const HomeScreen = () => {
               />
             )}
             showsHorizontalScrollIndicator={false}
+            windowSize={5}
           />
         </View>
       );

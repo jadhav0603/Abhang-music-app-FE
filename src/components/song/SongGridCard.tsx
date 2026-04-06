@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   Image,
   StyleSheet,
@@ -92,13 +92,16 @@ const createStyles = (colors: AppColors) =>
 const SongGridCard = ({ isGrid = true, song, onPress }: SongGridCardProps) => {
   const { colors } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const handlePress = useCallback(() => {
+    onPress?.(song);
+  }, [onPress, song]);
 
   if (!isGrid) {
     return (
       <SongListItem
         artist={song.artist}
         image={song.image}
-        onPress={onPress ? () => onPress(song) : undefined}
+        onPress={onPress ? handlePress : undefined}
         title={song.title}
       />
     );
@@ -108,12 +111,16 @@ const SongGridCard = ({ isGrid = true, song, onPress }: SongGridCardProps) => {
     <TouchableOpacity
       activeOpacity={0.88}
       disabled={!onPress}
-      onPress={() => onPress?.(song)}
+      onPress={handlePress}
       style={[styles.card, styles.gridCard]}
     >
       <View style={styles.imageContainerGrid}>
         {song.image ? (
-          <Image source={{ uri: song.image }} style={[styles.image, styles.imageGrid]} />
+          <Image
+            resizeMode="cover"
+            source={{ uri: song.image }}
+            style={[styles.image, styles.imageGrid]}
+          />
         ) : (
           <View style={[styles.fallback, styles.fallbackGrid]}>
             <Text style={styles.fallbackText}>No cover</Text>

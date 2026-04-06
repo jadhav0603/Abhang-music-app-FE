@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -11,7 +11,7 @@ import {
 import AbhangCard from '../../components/abhang/AbhangCard';
 import CategoryTabs from '../../components/abhang/CategoryTabs';
 import BannerAd from '../../components/ads/BannerAd';
-import { useAudioPlayer } from '../../hooks/useAudioPlayer';
+import { useAudioPlayerControls } from '../../hooks/useAudioPlayer';
 import { useAbhang } from '../../hooks/useAbhang';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useI18n } from '../../utils/i18n';
@@ -28,7 +28,7 @@ type AbhangNavigationProp = RootTabScreenNavigationProp<'Abhang'>;
 const AbhangScreen = () => {
   const navigation = useNavigation<AbhangNavigationProp>();
   const { colors } = useAppTheme();
-  const { play } = useAudioPlayer();
+  const { play } = useAudioPlayerControls();
   const { t } = useI18n();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const {
@@ -77,7 +77,7 @@ const AbhangScreen = () => {
     ],
   );
 
-  const handleSongPress = React.useCallback(
+  const handleSongPress = useCallback(
     (song: AbhangSong) => {
       const normalizedSong =
         playableSongs.find(playableSong => playableSong.song_id === song.song_id) ??
@@ -87,6 +87,18 @@ const AbhangScreen = () => {
       navigation.navigate('PlayerScreen', { song: normalizedSong });
     },
     [navigation, play, playableSongs],
+  );
+
+  const keyExtractor = useCallback(
+    (item: AbhangSong) => item.song_id.toString(),
+    [],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: AbhangSong }) => (
+      <AbhangCard isGrid={isGrid} onPress={handleSongPress} song={item} />
+    ),
+    [handleSongPress, isGrid],
   );
 
   if (loading) {
@@ -131,7 +143,8 @@ const AbhangScreen = () => {
         columnWrapperStyle={isGrid ? styles.columnWrapper : undefined}
         contentContainerStyle={styles.listContent}
         data={filteredSongs}
-        keyExtractor={item => item.song_id.toString()}
+        initialNumToRender={5}
+        keyExtractor={keyExtractor}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyTitle}>{t('abhangEmptyTitle')}</Text>
@@ -143,11 +156,12 @@ const AbhangScreen = () => {
         ListFooterComponent={<View style={styles.listFooter} />}
         ListHeaderComponent={listHeader}
         ListHeaderComponentStyle={styles.listHeader}
+        maxToRenderPerBatch={5}
         numColumns={isGrid ? 2 : 1}
-        renderItem={({ item }) => (
-          <AbhangCard isGrid={isGrid} onPress={handleSongPress} song={item} />
-        )}
+        removeClippedSubviews
+        renderItem={renderItem}
         showsVerticalScrollIndicator={false}
+        windowSize={5}
       />
     </Animated.View>
   );

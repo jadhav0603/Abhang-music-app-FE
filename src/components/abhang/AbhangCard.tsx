@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Image, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { AbhangSong } from '../../services/abhangService';
 import { createCardStyles } from './styles';
@@ -10,35 +10,25 @@ interface AbhangCardProps {
   onPress?: (song: AbhangSong) => void;
 }
 
-const AnimatedTouchableOpacity =
-  Animated.createAnimatedComponent(TouchableOpacity);
-
 const AbhangCard = ({ song, isGrid, onPress }: AbhangCardProps) => {
   const { colors } = useAppTheme();
   const cardStyles = useMemo(() => createCardStyles(colors), [colors]);
-  const animation = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(animation, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, [animation]);
+  const handlePress = useCallback(() => {
+    onPress?.(song);
+  }, [onPress, song]);
 
   const imageSource = song.song_thumbnail_url
     ? { uri: song.song_thumbnail_url }
     : undefined;
 
   return (
-    <AnimatedTouchableOpacity
+    <TouchableOpacity
       activeOpacity={0.88}
       disabled={!onPress}
-      onPress={() => onPress?.(song)}
+      onPress={handlePress}
       style={[
         cardStyles.card,
         isGrid ? cardStyles.gridCard : cardStyles.listCard,
-        { opacity: animation },
       ]}
     >
       <Image
@@ -58,8 +48,8 @@ const AbhangCard = ({ song, isGrid, onPress }: AbhangCardProps) => {
           {song.album}
         </Text>
       </View>
-    </AnimatedTouchableOpacity>
+    </TouchableOpacity>
   );
 };
 
-export default AbhangCard;
+export default React.memo(AbhangCard);

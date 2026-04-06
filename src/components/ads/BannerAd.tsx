@@ -96,15 +96,13 @@ const BannerAd = ({ placement, style }: BannerAdProps) => {
 
   const handleAdLoaded = useCallback(() => {
     setHasFailedToLoad(false);
-    console.log(`[AdMob Banner][${placement}] loaded (${unitId}).`);
-  }, [placement, unitId]);
+  }, []);
 
   const handleAdFailedToLoad = useCallback(
-    (error: Error) => {
+    () => {
       setHasFailedToLoad(true);
-      console.warn(`[AdMob Banner][${placement}] failed to load.`, error);
     },
-    [placement],
+    [],
   );
 
   return (

@@ -182,6 +182,14 @@ const MiniPlayer = ({ onOpenPlayer }: MiniPlayerProps) => {
     onOpenPlayer(currentSong);
   }, [currentSong, onOpenPlayer]);
 
+  const handleTogglePress = useCallback(() => {
+    toggle().catch(() => undefined);
+  }, [toggle]);
+
+  const handleStopPress = useCallback(() => {
+    stop().catch(() => undefined);
+  }, [stop]);
+
   if (!currentSong) {
     return null;
   }
@@ -230,7 +238,7 @@ const MiniPlayer = ({ onOpenPlayer }: MiniPlayerProps) => {
           <TouchableOpacity
             activeOpacity={0.88}
             disabled={isLoading}
-            onPress={() => toggle().catch(() => undefined)}
+            onPress={handleTogglePress}
             style={[styles.button, styles.primaryButton]}
           >
             {isLoading ? (
@@ -243,7 +251,7 @@ const MiniPlayer = ({ onOpenPlayer }: MiniPlayerProps) => {
           <TouchableOpacity
             activeOpacity={0.88}
             disabled={isLoading}
-            onPress={() => stop().catch(() => undefined)}
+            onPress={handleStopPress}
             style={[styles.button, styles.secondaryButton, styles.closeButton]}
           >
             <Text

@@ -69,7 +69,7 @@ const SongCard = ({ onPress, song }: SongCardProps) => {
       style={styles.card}
     >
       {song.image ? (
-        <Image source={{ uri: song.image }} style={styles.image} />
+        <Image resizeMode="cover" source={{ uri: song.image }} style={styles.image} />
       ) : (
         <View style={styles.fallback}>
           <Text style={styles.fallbackText}>No cover</Text>
@@ -87,4 +87,4 @@ const SongCard = ({ onPress, song }: SongCardProps) => {
   );
 };
 
-export default SongCard;
+export default React.memo(SongCard);

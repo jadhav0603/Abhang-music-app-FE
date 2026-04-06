@@ -4,7 +4,6 @@ import {
   getInterstitialAdUnitId,
   INTERSTITIAL_REQUEST_OPTIONS,
   InterstitialPlacement,
-  IS_TEST_ADS_ENABLED,
 } from '../../services/adService';
 
 type InterstitialAdProps = {
@@ -12,11 +11,13 @@ type InterstitialAdProps = {
   placement: InterstitialPlacement;
 };
 
-const InterstitialAd = ({ active, placement }: InterstitialAdProps) => {
+const InterstitialAd = ({ active }: InterstitialAdProps) => {
   const unitId = useMemo(() => getInterstitialAdUnitId(), []);
   const hasShownForFocusRef = useRef(false);
-  const { error, isClosed, isLoaded, isOpened, load, show } =
-    useInterstitialAd(active ? unitId : null, INTERSTITIAL_REQUEST_OPTIONS);
+  const { isLoaded, load, show } = useInterstitialAd(
+    active ? unitId : null,
+    INTERSTITIAL_REQUEST_OPTIONS,
+  );
 
   useEffect(() => {
     if (!active) {
@@ -34,32 +35,8 @@ const InterstitialAd = ({ active, placement }: InterstitialAdProps) => {
     }
 
     hasShownForFocusRef.current = true;
-    console.log(
-      `[AdMob Interstitial][${placement}] showing (${IS_TEST_ADS_ENABLED ? 'test' : 'live'} unit).`,
-    );
     show();
-  }, [active, isLoaded, placement, show]);
-
-  useEffect(() => {
-    if (error) {
-      console.warn(
-        `[AdMob Interstitial][${placement}] failed to load.`,
-        error,
-      );
-    }
-  }, [error, placement]);
-
-  useEffect(() => {
-    if (isOpened) {
-      console.log(`[AdMob Interstitial][${placement}] opened.`);
-    }
-  }, [isOpened, placement]);
-
-  useEffect(() => {
-    if (isClosed) {
-      console.log(`[AdMob Interstitial][${placement}] closed.`);
-    }
-  }, [isClosed, placement]);
+  }, [active, isLoaded, show]);
 
   return null;
 };

@@ -53,7 +53,7 @@ const BottomTabs = () => {
   return (
     <View style={styles.container}>
       <Tab.Navigator
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ headerShown: false, lazy: true }}
         tabBar={renderTabBar}
       >
         <Tab.Screen name="Home" component={Home} />

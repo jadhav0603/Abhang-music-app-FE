@@ -10,7 +10,7 @@ import {
 import BannerAd from '../../components/ads/BannerAd';
 import CategorySwitcher from '../../components/song/CategorySwitcher';
 import SongGridCard from '../../components/song/SongGridCard';
-import { useAudioPlayer } from '../../hooks/useAudioPlayer';
+import { useAudioPlayerControls } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useSongs } from '../../hooks/useSongs';
 import { RootTabScreenNavigationProp } from '../../navigation/types';
@@ -27,7 +27,7 @@ const LIST_ICON = '\u25AD';
 const SongsScreen = () => {
   const navigation = useNavigation<SongsNavigationProp>();
   const { colors } = useAppTheme();
-  const { play } = useAudioPlayer();
+  const { play } = useAudioPlayerControls();
   const songScreenStyles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useI18n();
   const {
@@ -131,19 +131,17 @@ const SongsScreen = () => {
         columnWrapperStyle={isGrid ? songScreenStyles.row : undefined}
         contentContainerStyle={songScreenStyles.contentContainer}
         data={filteredSongs}
-        initialNumToRender={8}
+        initialNumToRender={5}
         keyExtractor={keyExtractor}
         ListEmptyComponent={emptyState}
         ListHeaderComponent={header}
-        maxToRenderPerBatch={12}
+        maxToRenderPerBatch={5}
         numColumns={isGrid ? 2 : 1}
         removeClippedSubviews
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
         windowSize={5}
       />
-
-      
     </View>
   );
 };

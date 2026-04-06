@@ -347,22 +347,7 @@ const PlayerScreen = ({ navigation, route }: PlayerScreenProps) => {
                 </View>
               </View>
             </View>
-            <Text numberOfLines={2} style={styles.artist}>
-              {activeSong.artist}
-            </Text>
-
-            <View style={styles.metaRow}>
-              <View style={styles.metaChip}>
-                <Text numberOfLines={1} style={styles.metaChipText}>
-                  {activeSong.album}
-                </Text>
-              </View>
-              <View style={styles.metaChip}>
-                <Text numberOfLines={1} style={styles.metaChipText}>
-                  {activeSong.category}
-                </Text>
-              </View>
-            </View>
+            
           </View>
 
           <View style={styles.progressCard}>
@@ -452,6 +437,26 @@ const PlayerScreen = ({ navigation, route }: PlayerScreenProps) => {
               Back keeps playback running and returns you to the mini player.
             </Text>
           </View>
+
+
+          <View style={styles.infoBlock}>
+          <Text numberOfLines={2} style={styles.artist}>
+              Artist : {activeSong.artist}
+            </Text>
+
+            <View style={styles.metaRow}>
+              <View style={styles.metaChip}>
+                <Text numberOfLines={1} style={styles.metaChipText}>
+                  Album : {activeSong.album}
+                </Text>
+              </View>
+              <View style={styles.metaChip}>
+                <Text numberOfLines={1} style={styles.metaChipText}>
+                  Category : {activeSong.category}
+                </Text>
+              </View>
+            </View>
+            </View>
 
           {activeSong.description ? (
             <View style={styles.descriptionCard}>

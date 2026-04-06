@@ -61,11 +61,6 @@ export const createCardStyles = (colors: AppColors) =>
       marginHorizontal: 8,
       minWidth: 150,
     },
-    listCard: {
-      flexDirection: 'row',
-      marginHorizontal: 8,
-      minHeight: 110,
-    },
     image: {
       backgroundColor: colors.background.surfaceMuted,
     },
@@ -73,16 +68,7 @@ export const createCardStyles = (colors: AppColors) =>
       width: '100%',
       height: 170,
     },
-    imageList: {
-      width: 110,
-      height: '100%',
-    },
     textBlockGrid: {
-      padding: 14,
-    },
-    textBlockList: {
-      flex: 1,
-      justifyContent: 'center',
       padding: 14,
     },
     title: {

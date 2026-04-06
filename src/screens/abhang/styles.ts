@@ -75,6 +75,9 @@ export const createStyles = (colors: AppColors) =>
     listFooter: {
       height: 24,
     },
+    listSeparator: {
+      height: 10,
+    },
     loaderContainer: {
       flex: 1,
       justifyContent: 'center',

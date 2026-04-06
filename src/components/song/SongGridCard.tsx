@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { AppColors } from '../../constants/colors/colors';
 import { useAppTheme } from '../../hooks/useAppTheme';
-import SongListItem from './SongListItem';
+import SongListItem from '../common/SongListItem';
 import { SongItem } from '../../services/songTypes';
 import FONTS from '../../constants/fonts/font';
 
@@ -38,11 +38,6 @@ const createStyles = (colors: AppColors) =>
       marginHorizontal: 8,
       minWidth: 150,
     },
-    listCard: {
-      flexDirection: 'row',
-      marginHorizontal: 8,
-      minHeight: 110,
-    },
     image: {
       backgroundColor: colors.background.surfaceMuted,
     },
@@ -52,10 +47,6 @@ const createStyles = (colors: AppColors) =>
     imageGrid: {
       width: '100%',
       height: 170,
-    },
-    imageList: {
-      width: 110,
-      height: '100%',
     },
     fallback: {
       alignItems: 'center',
@@ -99,9 +90,9 @@ const SongGridCard = ({ isGrid = true, song, onPress }: SongGridCardProps) => {
   if (!isGrid) {
     return (
       <SongListItem
-        artist={song.artist}
         image={song.image}
         onPress={onPress ? handlePress : undefined}
+        subtitle={song.artist}
         title={song.title}
       />
     );

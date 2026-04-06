@@ -65,6 +65,11 @@ const SongsScreen = () => {
     [handleSongPress, isGrid],
   );
 
+  const renderListSeparator = useCallback(
+    () => <View style={songScreenStyles.listSeparator} />,
+    [songScreenStyles.listSeparator],
+  );
+
   const keyExtractor = useCallback(
     (item: SongItem) => item.song_id.toString(),
     [],
@@ -132,8 +137,10 @@ const SongsScreen = () => {
         contentContainerStyle={songScreenStyles.contentContainer}
         data={filteredSongs}
         initialNumToRender={5}
+        ItemSeparatorComponent={isGrid ? undefined : renderListSeparator}
         keyExtractor={keyExtractor}
         ListEmptyComponent={emptyState}
+        ListFooterComponent={<View style={songScreenStyles.listFooter} />}
         ListHeaderComponent={header}
         maxToRenderPerBatch={5}
         numColumns={isGrid ? 2 : 1}

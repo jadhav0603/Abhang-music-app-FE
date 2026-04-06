@@ -101,6 +101,11 @@ const AbhangScreen = () => {
     [handleSongPress, isGrid],
   );
 
+  const renderListSeparator = useCallback(
+    () => <View style={styles.listSeparator} />,
+    [styles.listSeparator],
+  );
+
   if (loading) {
     return (
       <View style={styles.loaderContainer}>
@@ -156,6 +161,7 @@ const AbhangScreen = () => {
         ListFooterComponent={<View style={styles.listFooter} />}
         ListHeaderComponent={listHeader}
         ListHeaderComponentStyle={styles.listHeader}
+        ItemSeparatorComponent={isGrid ? undefined : renderListSeparator}
         maxToRenderPerBatch={5}
         numColumns={isGrid ? 2 : 1}
         removeClippedSubviews

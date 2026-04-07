@@ -4,13 +4,27 @@ import FONTS from '../../constants/fonts/font';
 
 export const createStyles = (colors: AppColors) =>
   StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background.app,
+    },
     container: {
       flex: 1,
       backgroundColor: colors.background.app,
     },
-    contentContainer: {
-      paddingTop: 28,
+    topChrome: {
+      paddingHorizontal: 16,
+      paddingTop: 10,
+      paddingBottom: 18,
+      gap: 16,
+    },
+    scrollContent: {
+      paddingTop: 6,
       paddingBottom: 160,
+      gap: 24,
+    },
+    heroBlock: {
+      gap: 16,
     },
     bannerContainer: {
       marginHorizontal: 16,
@@ -35,27 +49,27 @@ export const createStyles = (colors: AppColors) =>
       backgroundColor: colors.primary,
       opacity: 0.06,
     },
-    heroSection: {
-      gap: 18,
-    },
     sectionsWrapper: {
-      paddingBottom: 8,
+      gap: 24,
+      paddingBottom: 12,
+    },
+    sectionBlock: {
+      gap: 2,
     },
     horizontalListContent: {
-      paddingHorizontal: 6,
+      paddingHorizontal: 16,
       paddingBottom: 4,
     },
     searchGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-between',
-      paddingHorizontal: 6,
+      paddingHorizontal: 16,
       paddingTop: 4,
       paddingBottom: 8,
     },
     searchStatusCard: {
       marginHorizontal: 16,
-      marginTop: 6,
       paddingHorizontal: 20,
       paddingVertical: 24,
       borderRadius: 24,
@@ -71,6 +85,35 @@ export const createStyles = (colors: AppColors) =>
         height: 10,
       },
       elevation: 4,
+    },
+    emptySectionCard: {
+      marginHorizontal: 16,
+      paddingHorizontal: 20,
+      paddingVertical: 22,
+      borderRadius: 24,
+      backgroundColor: colors.background.surface,
+      borderWidth: 1,
+      borderColor: colors.border.subtle,
+      shadowColor: colors.shadow.base,
+      shadowOpacity: 0.08,
+      shadowRadius: 18,
+      shadowOffset: {
+        width: 0,
+        height: 10,
+      },
+      elevation: 4,
+    },
+    emptySectionTitle: {
+      fontFamily: FONTS.display,
+      fontSize: 18,
+      color: colors.text.heading,
+    },
+    emptySectionCopy: {
+      marginTop: 8,
+      fontFamily: FONTS.medium,
+      fontSize: 14,
+      lineHeight: 22,
+      color: colors.text.secondary,
     },
     searchStatusTitle: {
       fontFamily: FONTS.display,

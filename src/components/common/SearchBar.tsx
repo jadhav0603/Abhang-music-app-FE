@@ -18,26 +18,9 @@ type SearchBarProps = {
   value: string;
 } & Pick<TextInputProps, 'onChangeText' | 'onSubmitEditing'>;
 
-const SearchIcon = ({
-  color,
-  size = 18,
-}: {
-  color: string;
-  size?: number;
-}) => (
-  <Svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-  >
-    <Circle
-      cx="11"
-      cy="11"
-      r="6.5"
-      stroke={color}
-      strokeWidth="1.8"
-    />
+const SearchIcon = ({ color, size = 18 }: { color: string; size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="11" cy="11" r="6.5" stroke={color} strokeWidth="1.8" />
     <Path
       d="M16 16L20 20"
       stroke={color}
@@ -47,19 +30,8 @@ const SearchIcon = ({
   </Svg>
 );
 
-const ClearIcon = ({
-  color,
-  size = 16,
-}: {
-  color: string;
-  size?: number;
-}) => (
-  <Svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-  >
+const ClearIcon = ({ color, size = 16 }: { color: string; size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Line
       x1="7"
       y1="7"
@@ -81,27 +53,60 @@ const ClearIcon = ({
   </Svg>
 );
 
+const FilterIcon = ({ color, size = 18 }: { color: string; size?: number }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Line
+      x1="5"
+      y1="7"
+      x2="19"
+      y2="7"
+      stroke={color}
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
+    <Line
+      x1="5"
+      y1="17"
+      x2="19"
+      y2="17"
+      stroke={color}
+      strokeLinecap="round"
+      strokeWidth="1.8"
+    />
+    <Circle cx="9" cy="7" r="2.2" fill={color} />
+    <Circle cx="15" cy="17" r="2.2" fill={color} />
+  </Svg>
+);
+
 const createStyles = (colors: AppColors) =>
   StyleSheet.create({
     container: {
-      marginHorizontal: 16,
-      minHeight: 62,
-      borderRadius: 24,
+      minHeight: 64,
+      borderRadius: 20,
       borderWidth: 1,
       borderColor: colors.border.subtle,
       backgroundColor: colors.background.surface,
       shadowColor: colors.shadow.base,
-      shadowOpacity: 0.1,
-      shadowRadius: 20,
+      shadowOpacity: 0.08,
+      shadowRadius: 18,
       shadowOffset: {
         width: 0,
-        height: 10,
+        height: 8,
       },
       elevation: 5,
       flexDirection: 'row',
       alignItems: 'center',
-      paddingLeft: 18,
+      paddingLeft: 14,
       paddingRight: 12,
+    },
+    leadingIconShell: {
+      width: 38,
+      height: 38,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.background.surfaceMuted,
+      marginRight: 10,
     },
     input: {
       flex: 1,
@@ -113,23 +118,31 @@ const createStyles = (colors: AppColors) =>
     actions: {
       flexDirection: 'row',
       alignItems: 'center',
+      gap: 8,
     },
     clearButton: {
-      width: 34,
-      height: 34,
+      width: 36,
+      height: 36,
       borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
-      marginRight: 8,
       backgroundColor: colors.background.surfaceMuted,
     },
-    searchButton: {
-      width: 40,
-      height: 40,
+    filterButton: {
+      width: 42,
+      height: 42,
       borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.brand.primary,
+      shadowColor: colors.shadow.primary,
+      shadowOpacity: 0.18,
+      shadowRadius: 10,
+      shadowOffset: {
+        width: 0,
+        height: 6,
+      },
+      elevation: 4,
     },
   });
 
@@ -151,6 +164,10 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
 
     return (
       <View style={styles.container}>
+        <View style={styles.leadingIconShell}>
+          <SearchIcon color={colors.text.secondary} />
+        </View>
+
         <TextInput
           autoCapitalize="none"
           autoCorrect={false}
@@ -179,9 +196,9 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
           <Pressable
             accessibilityRole="button"
             onPress={onSearchPress}
-            style={styles.searchButton}
+            style={styles.filterButton}
           >
-            <SearchIcon color={colors.common.white} />
+            <FilterIcon color={colors.common.white} />
           </Pressable>
         </View>
       </View>

@@ -6,9 +6,11 @@ import {
   Keyboard,
   ListRenderItemInfo,
   ScrollView,
+  StatusBar,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import BannerAd from '../../components/ads/BannerAd';
 import SearchBar from '../../components/common/SearchBar';
 import BannerCarousel from '../../components/home/BannerCarousel';
@@ -21,16 +23,24 @@ import { useAudioPlayerControls } from '../../hooks/useAudioPlayer';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHome } from '../../hooks/useHome';
-import { showToast } from '../../hooks/useToast';
-import { useI18n } from '../../utils/i18n';
 import { RootTabScreenNavigationProp } from '../../navigation/types';
-import { logout } from '../../services/auth';
 import { SongItem } from '../../services/songTypes';
+import { useI18n } from '../../utils/i18n';
 import { createStyles } from './styles';
 
 type HomeNavigationProp = RootTabScreenNavigationProp<'Home'>;
 
-const toDisplayName = (displayName?: string | null, email?: string | null, fallback?: string) => {
+type SectionOptions = {
+  emptyCopy?: string;
+  emptyTitle?: string;
+  showEmptyState?: boolean;
+};
+
+const toDisplayName = (
+  displayName?: string | null,
+  email?: string | null,
+  fallback?: string,
+) => {
   const trimmedDisplayName = displayName?.trim();
 
   if (trimmedDisplayName) {
@@ -52,7 +62,7 @@ const toDisplayName = (displayName?: string | null, email?: string | null, fallb
 
 const HomeScreen = () => {
   const navigation = useNavigation<HomeNavigationProp>();
-  const { colors } = useAppTheme();
+  const { colors, isDarkMode } = useAppTheme();
   const { user } = useAuth();
   const { play } = useAudioPlayerControls();
   const { t } = useI18n();
@@ -75,17 +85,10 @@ const HomeScreen = () => {
   } = useHome();
 
   const userName = useMemo(
-    () => toDisplayName(user?.displayName, user?.email, t('devotionalListener')),
+    () =>
+      toDisplayName(user?.displayName, user?.email, t('devotionalListener')),
     [user?.displayName, user?.email, t],
   );
-
-  const handleLogout = useCallback(async () => {
-    try {
-      await logout();
-    } catch {
-      showToast('Logout Failed', 'error');
-    }
-  }, []);
 
   const handleProfilePress = useCallback(() => {
     navigation.navigate('Profile');
@@ -106,13 +109,30 @@ const HomeScreen = () => {
   const keyExtractor = useCallback((item: SongItem) => item.id, []);
 
   const renderHorizontalSection = useCallback(
-    (title: string, data: SongItem[]) => {
+    (title: string, data: SongItem[], options?: SectionOptions) => {
       if (!data.length) {
-        return null;
+        if (!options?.showEmptyState) {
+          return null;
+        }
+
+        return (
+          <View style={styles.sectionBlock}>
+            <SectionHeader title={title} />
+            <View style={styles.emptySectionCard}>
+              <Text style={styles.emptySectionTitle}>
+                {options.emptyTitle || 'No recent played musics'}
+              </Text>
+              <Text style={styles.emptySectionCopy}>
+                {options.emptyCopy ||
+                  'Play a song and it will appear here for quick access.'}
+              </Text>
+            </View>
+          </View>
+        );
       }
 
       return (
-        <View>
+        <View style={styles.sectionBlock}>
           <SectionHeader title={title} />
           <FlatList
             contentContainerStyle={styles.horizontalListContent}
@@ -134,7 +154,15 @@ const HomeScreen = () => {
         </View>
       );
     },
-    [handleSongPress, keyExtractor, styles.horizontalListContent],
+    [
+      handleSongPress,
+      keyExtractor,
+      styles.emptySectionCard,
+      styles.emptySectionCopy,
+      styles.emptySectionTitle,
+      styles.horizontalListContent,
+      styles.sectionBlock,
+    ],
   );
 
   if (loading) {
@@ -151,84 +179,99 @@ const HomeScreen = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.orbTop} />
-      <View style={styles.orbBottom} />
+    <SafeAreaView edges={['top']} style={styles.safeArea}>
+      <StatusBar
+        backgroundColor={colors.background.app}
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+      />
 
-      <RatingModal onClose={closeRatingModal} visible={showRating} />
+      <View style={styles.container}>
+        <View style={styles.orbTop} />
+        <View style={styles.orbBottom} />
 
-      <ScrollView
-        contentContainerStyle={styles.contentContainer}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.heroSection}>
+        <RatingModal onClose={closeRatingModal} visible={showRating} />
+
+        <View style={styles.topChrome}>
           <HomeHeader
             avatarUrl={user?.photoURL}
             onAvatarPress={handleProfilePress}
-            onLogoutPress={handleLogout}
             userName={userName}
           />
-
-          <BannerCarousel />
 
           <SearchBar
             onChangeText={setSearch}
             onClear={clearSearch}
             onSearchPress={Keyboard.dismiss}
-            placeholder="Search by song, artist, or category"
+            placeholder="Search bhajans, artists, or collections"
             value={search}
           />
-
-          <BannerAd placement="home" style={styles.bannerContainer} />
         </View>
 
-        {hasSearchQuery ? (
-          <View style={styles.sectionsWrapper}>
-            <SectionHeader title={t('songsTitle')} />
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.heroBlock}>
+            <BannerCarousel />
+            <BannerAd placement="home" style={styles.bannerContainer} />
+          </View>
 
-            {isSearchPending ? (
-              <View style={styles.searchStatusCard}>
-                <ActivityIndicator
-                  color={colors.brand.primary}
-                  size="small"
-                  style={styles.searchLoader}
-                />
-                <Text style={styles.searchStatusCopy}>
-                  Finding songs for "{search.trim()}"...
-                </Text>
+          {hasSearchQuery ? (
+            <View style={styles.sectionsWrapper}>
+              <View style={styles.sectionBlock}>
+                <SectionHeader showAction={false} title={t('songsTitle')} />
+
+                {isSearchPending ? (
+                  <View style={styles.searchStatusCard}>
+                    <ActivityIndicator
+                      color={colors.brand.primary}
+                      size="small"
+                      style={styles.searchLoader}
+                    />
+                    <Text style={styles.searchStatusCopy}>
+                      Finding songs for "{search.trim()}"...
+                    </Text>
+                  </View>
+                ) : filteredSongs.length ? (
+                  <View style={styles.searchGrid}>
+                    {filteredSongs.map(song => (
+                      <SongCard
+                        key={song.id}
+                        layout="grid"
+                        onPress={selectedSong =>
+                          handleSongPress(selectedSong, filteredSongs)
+                        }
+                        song={song}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <View style={styles.searchStatusCard}>
+                    <Text style={styles.searchStatusTitle}>No songs found</Text>
+                    <Text style={styles.searchStatusCopy}>
+                      We could not find results for "{activeSearchTerm}". Try a
+                      song title, artist name, or category.
+                    </Text>
+                  </View>
+                )}
               </View>
-            ) : filteredSongs.length ? (
-              <View style={styles.searchGrid}>
-                {filteredSongs.map(song => (
-                  <SongCard
-                    key={song.id}
-                    onPress={selectedSong =>
-                      handleSongPress(selectedSong, filteredSongs)
-                    }
-                    song={song}
-                  />
-                ))}
-              </View>
-            ) : (
-              <View style={styles.searchStatusCard}>
-                <Text style={styles.searchStatusTitle}>No songs found</Text>
-                <Text style={styles.searchStatusCopy}>
-                  We could not find results for "{activeSearchTerm}". Try a song
-                  title, artist name, or category.
-                </Text>
-              </View>
-            )}
-          </View>
-        ) : (
-          <View style={styles.sectionsWrapper}>
-            {renderHorizontalSection('Recently Played', recentlyPlayed)}
-            {renderHorizontalSection('Newly Added', newSongs)}
-            {renderHorizontalSection('Collections', collections)}
-          </View>
-        )}
-      </ScrollView>
-    </View>
+            </View>
+          ) : (
+            <View style={styles.sectionsWrapper}>
+              {renderHorizontalSection('Recently Played', recentlyPlayed, {
+                emptyCopy:
+                  'Play devotional tracks and your latest five listens will surface here.',
+                emptyTitle: 'No recent played musics',
+                showEmptyState: true,
+              })}
+              {renderHorizontalSection('Newly Added', newSongs)}
+              {renderHorizontalSection('Categories & Collections', collections)}
+            </View>
+          )}
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   );
 };
 

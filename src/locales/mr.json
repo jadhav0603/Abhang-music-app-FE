@@ -63,5 +63,9 @@
   "abhangEmptyTitle": "अभंग गाणी उपलब्ध नाहीत",
   "abhangEmptySubtitle": "अधिक भक्ती गाणी पाहण्यासाठी श्रेणी बदला किंवा लेआउट टॉगल करा.",
   "abhangUnableToLoad": "अभंग गाणी लोड करता आली नाहीत",
-  "devotionalListener": "भक्ती संगीत श्रोता"
+  "devotionalListener": "भक्ती संगीत श्रोता",
+  "logout": "लॉगआउट",
+  "logout_confirm_title": "लॉगआउट पुष्टी करा",
+  "logout_confirm_message": "तुम्हाला नक्की लॉगआउट करायचे आहे का?",
+  "cancel": "रद्द करा"
 }

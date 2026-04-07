@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StatusBar, Text, View } from 'react-native';
+import { Alert, ScrollView, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import InterstitialAd from '../../components/ads/InterstitialAd';
 import ProfileHeader from '../../components/profile/ProfileHeader';
@@ -16,6 +16,67 @@ const ProfileScreen = () => {
   const isFocused = useIsFocused();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const logoutAction = useMemo(() => {
+    for (const section of sections) {
+      const logoutItem = section.items.find(item => item.id === 'logout');
+
+      if (logoutItem?.onPress) {
+        return logoutItem.onPress;
+      }
+    }
+
+    return undefined;
+  }, [sections]);
+
+  const handleLogoutPress = useCallback(() => {
+    if (!logoutAction) {
+      console.warn('[Profile] Logout action is unavailable.');
+      return;
+    }
+
+    console.log('[Profile] Opening logout confirmation alert.');
+
+    Alert.alert(
+      t('logout_confirm_title'),
+      t('logout_confirm_message'),
+      [
+        {
+          text: t('cancel'),
+          style: 'cancel',
+          onPress: () => {
+            console.log('[Profile] Logout canceled.');
+          },
+        },
+        {
+          text: t('logout'),
+          style: 'destructive',
+          onPress: () => {
+            console.log('[Profile] Logout confirmed.');
+            Promise.resolve(logoutAction()).catch(error => {
+              console.log('[Profile] Logout Error:', error);
+            });
+          },
+        },
+      ],
+      { cancelable: true },
+    );
+  }, [logoutAction, t]);
+
+  const sectionsWithLogoutConfirmation = useMemo(
+    () =>
+      sections.map(section => ({
+        ...section,
+        items: section.items.map(item =>
+          item.id === 'logout'
+            ? {
+                ...item,
+                onPress: handleLogoutPress,
+              }
+            : item,
+        ),
+      })),
+    [handleLogoutPress, sections],
+  );
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
@@ -40,7 +101,7 @@ const ProfileScreen = () => {
 
           <ProfileHeader {...profile} />
 
-          {sections.map(section => (
+          {sectionsWithLogoutConfirmation.map(section => (
             <View key={section.id} style={styles.sectionCard}>
               <Text style={styles.sectionTitle}>{section.title}</Text>
               <Text style={styles.sectionDescription}>

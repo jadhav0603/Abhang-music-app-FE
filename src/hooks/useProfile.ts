@@ -3,7 +3,9 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 import { SettingsItemProps } from '../components/profile/SettingsItem';
+import { sendAuthNotification } from '../services/apiService';
 import { logout } from '../services/auth';
+import { ensureFcmToken } from '../services/notificationService';
 import { AppLanguage, TranslationKey, changeLanguage } from '../utils/i18n';
 import { useAuth } from './useAuth';
 import { useAppTheme } from './useAppTheme';
@@ -158,9 +160,36 @@ export const useProfile = () => {
 
   const handleLogout = useCallback(async () => {
     try {
+      console.log('[Auth] Starting logout flow.');
       await logout();
+      console.log('[Auth] Logout successful.');
+
+      try {
+        const token = await ensureFcmToken();
+        const result = await sendAuthNotification({
+          token,
+          type: 'logout',
+        });
+
+        if (result.skipped) {
+          console.warn(
+            '[Auth] Logout notification was skipped because the FCM token is unavailable.',
+          );
+        } else {
+          console.log(
+            '[Auth] Logout notification request completed successfully.',
+          );
+        }
+      } catch (notificationError) {
+        console.error(
+          '[Auth] Failed to send logout notification:',
+          notificationError,
+        );
+      }
+
       showToast(translate('profileLogoutSuccess'), 'success');
-    } catch {
+    } catch (error) {
+      console.error('[Auth] Logout failed:', error);
       showToast(translate('profileLogoutFailure'), 'error');
     }
   }, [translate]);

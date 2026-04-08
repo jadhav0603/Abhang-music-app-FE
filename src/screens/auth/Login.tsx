@@ -12,9 +12,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Image } from 'react-native';
 import { COLORS } from '../../constants/colors/colors';
 import { showToast } from '../../hooks/useToast';
+import { sendAuthNotification } from '../../services/apiService';
 import { useAuthForm } from '../../hooks/useAuthForm';
 import { googleLogin, loginUser } from '../../services/auth';
 import { saveUserToBackend } from '../../services/authService';
+import { ensureFcmToken } from '../../services/notificationService';
 import styles from './styles';
 
 const googleIconImage = require('../../assets/images/googleIcon.png');
@@ -50,10 +52,32 @@ const Login = ({ navigation }: LoginProps) => {
     }
   };
 
+  const sendLoginNotification = async () => {
+    try {
+      const token = await ensureFcmToken();
+      const result = await sendAuthNotification({
+        token,
+        type: 'login',
+      });
+
+      if (result.skipped) {
+        console.warn(
+          '[Auth] Login notification was skipped because the FCM token is unavailable.',
+        );
+        return;
+      }
+
+      console.log('[Auth] Login notification request completed successfully.');
+    } catch (error) {
+      console.error('[Auth] Failed to send login notification:', error);
+    }
+  };
+
   const handleLogin = async () => {
     await form.submit(async values => {
       const user = await loginUser(values.email, values.password);
       await syncUserToBackend(user);
+      await sendLoginNotification();
       showToast('Login successful', 'success');
     });
   };
@@ -65,6 +89,7 @@ const Login = ({ navigation }: LoginProps) => {
     try {
       const user = await googleLogin();
       await syncUserToBackend(user);
+      await sendLoginNotification();
       showToast(`Welcome ${user.displayName || user.email}`, 'success');
     } catch (error) {
       form.setSubmissionError(error, 'Unable to sign in with Google.');

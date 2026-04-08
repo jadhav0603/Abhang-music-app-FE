@@ -1,9 +1,10 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, StatusBar, Text, View } from 'react-native';
+import { ScrollView, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import InterstitialAd from '../../components/ads/InterstitialAd';
+import LogoutModal from '../../components/common/LogoutModal';
 import ProfileHeader from '../../components/profile/ProfileHeader';
 import SettingsItem from '../../components/profile/SettingsItem';
 import { useAppTheme } from '../../hooks/useAppTheme';
@@ -15,6 +16,7 @@ const ProfileScreen = () => {
   const { profile, sections } = useProfile();
   const isFocused = useIsFocused();
   const { t } = useTranslation();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
   const logoutAction = useMemo(() => {
     for (const section of sections) {
@@ -34,33 +36,30 @@ const ProfileScreen = () => {
       return;
     }
 
-    console.log('[Profile] Opening logout confirmation alert.');
+    console.log('[Profile] Opening logout confirmation modal.');
+    setShowLogoutModal(true);
+  }, [logoutAction]);
 
-    Alert.alert(
-      t('logout_confirm_title'),
-      t('logout_confirm_message'),
-      [
-        {
-          text: t('cancel'),
-          style: 'cancel',
-          onPress: () => {
-            console.log('[Profile] Logout canceled.');
-          },
-        },
-        {
-          text: t('logout'),
-          style: 'destructive',
-          onPress: () => {
-            console.log('[Profile] Logout confirmed.');
-            Promise.resolve(logoutAction()).catch(error => {
-              console.log('[Profile] Logout Error:', error);
-            });
-          },
-        },
-      ],
-      { cancelable: true },
-    );
-  }, [logoutAction, t]);
+  const handleCancelLogout = useCallback(() => {
+    console.log('[Profile] Logout canceled.');
+    setShowLogoutModal(false);
+  }, []);
+
+  const handleConfirmLogout = useCallback(async () => {
+    try {
+      setShowLogoutModal(false);
+
+      if (!logoutAction) {
+        console.warn('[Profile] Logout action is unavailable.');
+        return;
+      }
+
+      console.log('[Profile] Logout confirmed.');
+      await Promise.resolve(logoutAction());
+    } catch (error) {
+      console.log('[Profile] Logout Error:', error);
+    }
+  }, [logoutAction]);
 
   const sectionsWithLogoutConfirmation = useMemo(
     () =>
@@ -121,6 +120,16 @@ const ProfileScreen = () => {
           ))}
         </ScrollView>
       </View>
+
+      {showLogoutModal ? (
+        <LogoutModal
+          visible={showLogoutModal}
+          onCancel={handleCancelLogout}
+          onConfirm={() => {
+            handleConfirmLogout().catch(() => undefined);
+          }}
+        />
+      ) : null}
 
       <InterstitialAd active={isFocused} placement="profile" />
     </SafeAreaView>

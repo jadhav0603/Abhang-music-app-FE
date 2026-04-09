@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_SONG_CATEGORY,
-  getAllSongs,
   getSongsByCategory,
   SONG_CATEGORIES,
   SongCategory,
 } from '../services/SongCategory';
 import { SongItem } from '../services/songTypes';
+import { fetchSongs } from '../services/songService';
 import { useFavorites } from './useFavorites';
 
 export const useSongs = () => {
@@ -20,7 +20,7 @@ export const useSongs = () => {
 
   useEffect(() => {
     const load = async () => {
-      const songs = await getAllSongs();
+      const songs = await fetchSongs();
       setAllSongs(songs);
       setSongsLoading(false);
     };

@@ -1,8 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp } from '@react-native-firebase/app';
 import { getAuth } from '@react-native-firebase/auth';
+import { buildApiUrl } from './apiConfig';
 
-const FAVORITES_STORAGE_PREFIX = 'user_favorites';
 const authInstance = getAuth(getApp());
 
 export interface FavoriteResponse {
@@ -16,9 +15,6 @@ export interface FavoritesListResponse {
 }
 
 const getCurrentUserId = () => authInstance.currentUser?.uid ?? null;
-
-const getFavoritesStorageKey = (userId: string | null = getCurrentUserId()) =>
-  `${FAVORITES_STORAGE_PREFIX}:${userId ?? 'guest'}`;
 
 const normalizeSongId = (songId: string | number) => String(songId).trim();
 
@@ -39,67 +35,74 @@ const sanitizeFavorites = (value: unknown): string[] => {
 
 export const favoriteService = {
   addToFavorites: async (songId: string): Promise<FavoriteResponse> => {
-    const normalizedSongId = normalizeSongId(songId);
-    const favorites = await getFavoritesFromStorage();
-    const updatedFavorites = favorites.includes(normalizedSongId)
-      ? favorites
-      : [...favorites, normalizedSongId];
+    const userId = getCurrentUserId();
+    if (!userId) throw new Error('User not authenticated');
 
-    await saveFavoritesToStorage(updatedFavorites);
+    const normalizedSongId = normalizeSongId(songId);
+
+    const response = await fetch(buildApiUrl('/api/favorites'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, songId: normalizedSongId }),
+    });
+
+    if (!response.ok && response.status !== 400) {
+      throw new Error(`Failed to add favorite: ${response.status}`);
+    }
+
+    // Refresh and return latest favorites from backend to stay in sync
+    const userFaves = await favoriteService.getUserFavorites();
 
     return {
-      favorites: updatedFavorites,
+      favorites: sanitizeFavorites(userFaves.favorites),
       message: 'Added to favorites',
     };
   },
 
   removeFromFavorites: async (songId: string): Promise<FavoriteResponse> => {
-    const normalizedSongId = normalizeSongId(songId);
-    const favorites = await getFavoritesFromStorage();
-    const updatedFavorites = favorites.filter(id => id !== normalizedSongId);
+    const userId = getCurrentUserId();
+    if (!userId) throw new Error('User not authenticated');
 
-    await saveFavoritesToStorage(updatedFavorites);
+    const normalizedSongId = normalizeSongId(songId);
+
+    const response = await fetch(
+      buildApiUrl(`/api/favorites/${normalizedSongId}?userId=${userId}`),
+      { method: 'DELETE' }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to remove favorite: ${response.status}`);
+    }
+
+    // Refresh and return latest
+    const userFaves = await favoriteService.getUserFavorites();
 
     return {
-      favorites: updatedFavorites,
+      favorites: sanitizeFavorites(userFaves.favorites),
       message: 'Removed from favorites',
     };
   },
 
   getUserFavorites: async (): Promise<FavoritesListResponse> => {
     const userId = getCurrentUserId();
-    const favorites = await getFavoritesFromStorage(userId);
+    if (!userId) {
+      return { favorites: [], userId: null };
+    }
 
-    return {
-      favorites,
-      userId,
-    };
+    try {
+      const response = await fetch(buildApiUrl(`/api/favorites/${userId}`));
+      if (!response.ok) {
+        throw new Error(`Failed to fetch favorites: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      return {
+        favorites: sanitizeFavorites(data.favorites),
+        userId,
+      };
+    } catch (error) {
+      console.error('Error fetching favorites from backend:', error);
+      return { favorites: [], userId };
+    }
   },
-};
-
-const getFavoritesFromStorage = async (
-  userId: string | null = getCurrentUserId(),
-): Promise<string[]> => {
-  try {
-    const data = await AsyncStorage.getItem(getFavoritesStorageKey(userId));
-    return sanitizeFavorites(data ? JSON.parse(data) : []);
-  } catch (error) {
-    console.error('Error getting favorites from storage:', error);
-    return [];
-  }
-};
-
-const saveFavoritesToStorage = async (
-  favorites: string[],
-  userId: string | null = getCurrentUserId(),
-): Promise<void> => {
-  try {
-    await AsyncStorage.setItem(
-      getFavoritesStorageKey(userId),
-      JSON.stringify(sanitizeFavorites(favorites)),
-    );
-  } catch (error) {
-    console.error('Error saving favorites to storage:', error);
-    throw new Error('Failed to save favorites');
-  }
 };

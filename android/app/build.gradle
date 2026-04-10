@@ -112,6 +112,7 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation 'com.google.android.gms:play-services-auth:21.5.0'
     implementation("com.facebook.react:react-android")
+    implementation project(':react-native-sound')
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
